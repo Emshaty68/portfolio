@@ -1,19 +1,17 @@
-import { Outlet, useLocation } from "react-router";
-import { useEffect } from "react";
-import { Navbar } from "../components/Navbar";
-import { Footer } from "../components/Footer";
+import { Outlet } from "react-router";
+import { SiteHeader } from "../components/SiteHeader.tsx";
+import { SiteFooter } from "../components/SiteFooter.tsx";
+import { ScrollManager } from "../components/ScrollManager.tsx";
 
 export function Layout() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-
-  return (
-    <div className="min-h-screen bg-[#0B0B0F]" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <Navbar />
-      <main>
-        <Outlet />
-      </main>
-      <Footer />
-    </div>
-  );
+    return (
+        <div className="flex min-h-screen flex-col">
+            <ScrollManager />
+            <SiteHeader />
+            <main id="main" className="flex-1">
+                <Outlet />
+            </main>
+            <SiteFooter />
+        </div>
+    );
 }

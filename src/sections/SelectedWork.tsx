@@ -1,0 +1,50 @@
+import { SectionHeading } from "../components/SectionHeading.tsx";
+import { ProjectFeature } from "../components/ProjectFeature.tsx";
+import { ProjectRow } from "../components/ProjectRow.tsx";
+import { Action } from "../components/Action.tsx";
+import { getFeaturedProjects, getOtherProjects, projects } from "../lib/projects.ts";
+
+/** How many non-featured projects to list on the home page before linking to /projects. */
+const MORE_LIMIT = 4;
+
+export function SelectedWork() {
+    const featured = getFeaturedProjects();
+    const others = getOtherProjects();
+    const shown = others.slice(0, MORE_LIMIT);
+
+    return (
+        <section id="work" aria-labelledby="work-title" className="container-page py-16 md:py-24">
+            <SectionHeading id="work-title" title="Selected work">
+                <p>
+                    Products built for clients and startups and running in production. Each one lists my role, the
+                    parts of the application I worked on and the stack.
+                </p>
+            </SectionHeading>
+
+            <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-28">
+                {featured.map((p, i) => (
+                    <ProjectFeature key={p.slug} project={p} index={i} reverse={i % 2 === 1} priority={i === 0} />
+                ))}
+            </div>
+
+            {shown.length > 0 && (
+                <div className="mt-20 md:mt-28">
+                    <h3 className="t-h3 mb-6">More projects</h3>
+                    <ul className="border-b border-rule">
+                        {shown.map((p) => (
+                            <ProjectRow key={p.slug} project={p} />
+                        ))}
+                    </ul>
+                </div>
+            )}
+
+            {projects.length > featured.length + shown.length || shown.length > 0 ? (
+                <div className="mt-10">
+                    <Action href="/projects" variant="secondary">
+                        All projects ({projects.length})
+                    </Action>
+                </div>
+            ) : null}
+        </section>
+    );
+}

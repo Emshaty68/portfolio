@@ -2,23 +2,37 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#f4f5f1" />
+        <!-- Title, description, canonical and social tags are filled at build time from src/content (build/static-pages.ts). -->
+        <title>%SITE_NAME%</title>
+        <meta name="description" content="" />
+        <link rel="canonical" href="" />
         <link rel="icon" type="image/png" href="/images/favicon.png" />
-        <title>Mohamed.dev</title>
-        <style>
-            html,
-            body {
-                height: 100%;
-                margin: 0;
-            }
-            #root {
-                height: 100%;
-            }
-        </style>
-    </head>
 
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="%SITE_NAME%" />
+        <meta property="og:title" content="" />
+        <meta property="og:description" content="" />
+        <meta property="og:url" content="" />
+        <meta property="og:image" content="" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:site" content="@MohamedKhaledev" />
+        <meta name="twitter:title" content="" />
+        <meta name="twitter:description" content="" />
+        <meta name="twitter:image" content="" />
+
+        <script type="application/ld+json">%JSON_LD%</script>
+    </head>
     <body>
         <div id="root"></div>
+        <noscript>
+            <p style="font-family: system-ui; padding: 2rem">
+                This site needs JavaScript. You can find %SITE_NAME% on
+                <a href="https://github.com/Mohamedkhaled68">GitHub</a> and
+                <a href="https://www.linkedin.com/in/mohamed-elemshaty-b0ab7a270/">LinkedIn</a>.
+            </p>
+        </noscript>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>

@@ -1,4 +1,9 @@
 node_modules
 dist
+.env
+.env.*
+!.env.example
 .DS_Store
-config.bat
+.vscode
+*.log
+.tmp
