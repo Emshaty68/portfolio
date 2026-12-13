@@ -8,7 +8,7 @@ export function About() {
             <SectionHeading id="about-title" title="About" />
 
             <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-12 md:gap-8">
-                <div className="md:col-span-4">
+                <div className="md:sticky md:top-28 md:col-span-4 md:self-start">
                     <img
                         src="/images/portrait.webp"
                         alt={`Portrait of ${site.name}`}
@@ -22,20 +22,11 @@ export function About() {
 
                 <div className="flex flex-col gap-12 md:col-span-6 md:col-start-7">
                     <div className="flex flex-col gap-5 text-ink-2">
-                        <p className="t-lead text-ink">
-                            I'm a web developer focused on building scalable, high-performance applications with clean
-                            architecture and thoughtful user experiences.
-                        </p>
-                        <p>
-                            I like turning complex problems into simple, intuitive interfaces that feel fast,
-                            accessible and refined. Over the past three years I've worked on real products across
-                            different domains, from hiring platforms and educational tools to e-commerce, for startups
-                            and production systems where performance, usability and maintainability matter.
-                        </p>
-                        <p>
-                            Most of my experience is in the front end. On projects like Masar I also built the API and
-                            database behind the interface, and that end-to-end work is where I'm taking my career.
-                        </p>
+                        {site.about.map((para, i) => (
+                            <p key={i} className={i === 0 ? "t-lead text-ink" : undefined}>
+                                {para}
+                            </p>
+                        ))}
                     </div>
 
                     <div>

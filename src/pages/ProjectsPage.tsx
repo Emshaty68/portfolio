@@ -2,14 +2,11 @@ import { useSearchParams } from "react-router";
 import type { ProjectCategory } from "../content/types.ts";
 import { ProjectRow } from "../components/ProjectRow.tsx";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.ts";
+import { projectsPageMeta } from "../lib/meta.ts";
 import { categoryLabels, getUsedCategories, projects } from "../lib/projects.ts";
 
 export function ProjectsPage() {
-    useDocumentMeta({
-        title: "Projects",
-        description: "Web applications and sites built by Mohamed Khaled, with role, stack and links for each.",
-        path: "/projects",
-    });
+    useDocumentMeta(projectsPageMeta);
 
     const [params, setParams] = useSearchParams();
     const categories = getUsedCategories();

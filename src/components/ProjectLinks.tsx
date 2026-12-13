@@ -20,13 +20,13 @@ export function ProjectLinks({ project, withCaseStudy = false }: ProjectLinksPro
                 </Action>
             )}
             {live && (
-                <Action href={live} variant="secondary" aria-label={`Visit the live ${project.title} site`}>
+                <Action href={live} variant="secondary" aria-label={`Visit site: ${project.title}`}>
                     Visit site
                     <ArrowUpRight size={16} aria-hidden />
                 </Action>
             )}
             {source && (
-                <Action href={source} variant="secondary" aria-label={`${project.title} source code on GitHub`}>
+                <Action href={source} variant="secondary" aria-label={`Source: ${project.title} on GitHub`}>
                     <GitHubIcon size={16} />
                     Source
                 </Action>

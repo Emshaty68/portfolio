@@ -16,14 +16,14 @@ export function SelectedWork() {
         <section id="work" aria-labelledby="work-title" className="container-page py-16 md:py-24">
             <SectionHeading id="work-title" title="Selected work">
                 <p>
-                    Products I've built for clients and startups, live in production. Each project page covers the
-                    problem, my role and the stack.
+                    Products built for clients and startups and running in production. Each one lists my role, the
+                    parts of the application I worked on and the stack.
                 </p>
             </SectionHeading>
 
             <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-28">
                 {featured.map((p, i) => (
-                    <ProjectFeature key={p.slug} project={p} reverse={i % 2 === 1} priority={i === 0} />
+                    <ProjectFeature key={p.slug} project={p} index={i} reverse={i % 2 === 1} priority={i === 0} />
                 ))}
             </div>
 

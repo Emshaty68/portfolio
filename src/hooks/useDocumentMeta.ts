@@ -1,39 +1,27 @@
 import { useEffect } from "react";
-import { site } from "../content/site.ts";
-
-interface Meta {
-    /** Page title without the site name. Omit on the home page. */
-    title?: string;
-    description?: string;
-    /** Path of the current page, e.g. "/projects/masar". */
-    path: string;
-    /** Absolute or root-relative image for Open Graph previews. */
-    image?: string;
-}
+import { resolveMeta, type PageMeta } from "../lib/meta.ts";
 
 function setMeta(selector: string, attr: "content" | "href", value: string) {
-    const el = document.head.querySelector(selector);
-    if (el) el.setAttribute(attr, value);
+    document.head.querySelector(selector)?.setAttribute(attr, value);
 }
 
-/** Keeps the document title and social/SEO meta tags in sync with the current page. */
-export function useDocumentMeta({ title, description, path, image }: Meta) {
+/**
+ * Keeps the document title and social/SEO tags in sync during client-side
+ * navigation. The build writes the same values into each route's HTML file.
+ */
+export function useDocumentMeta(meta: PageMeta) {
+    const { title, description, path, image } = meta;
     useEffect(() => {
-        const fullTitle = title ? `${title} | ${site.name}` : `${site.name}, ${site.title.toLowerCase()}`;
-        const desc = description ?? site.description;
-        const url = `${site.url}${path}`;
-        const img = image ?? "/og-image.png";
-        const absImg = img.startsWith("http") ? img : `${site.url}${img}`;
-
-        document.title = fullTitle;
-        setMeta('meta[name="description"]', "content", desc);
-        setMeta('meta[property="og:title"]', "content", fullTitle);
-        setMeta('meta[property="og:description"]', "content", desc);
-        setMeta('meta[property="og:url"]', "content", url);
-        setMeta('meta[property="og:image"]', "content", absImg);
-        setMeta('meta[name="twitter:title"]', "content", fullTitle);
-        setMeta('meta[name="twitter:description"]', "content", desc);
-        setMeta('meta[name="twitter:image"]', "content", absImg);
-        setMeta('link[rel="canonical"]', "href", url);
+        const m = resolveMeta({ title, description, path, image });
+        document.title = m.title;
+        setMeta('meta[name="description"]', "content", m.description);
+        setMeta('meta[property="og:title"]', "content", m.title);
+        setMeta('meta[property="og:description"]', "content", m.description);
+        setMeta('meta[property="og:url"]', "content", m.url);
+        setMeta('meta[property="og:image"]', "content", m.image);
+        setMeta('meta[name="twitter:title"]', "content", m.title);
+        setMeta('meta[name="twitter:description"]', "content", m.description);
+        setMeta('meta[name="twitter:image"]', "content", m.image);
+        setMeta('link[rel="canonical"]', "href", m.url);
     }, [title, description, path, image]);
 }

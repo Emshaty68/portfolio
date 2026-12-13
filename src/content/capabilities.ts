@@ -40,6 +40,9 @@ export const capabilities: Capability[] = [
     },
 ];
 
+/** Canonical order of layers, from what the user sees to how it ships. */
+export const layerOrder: StackLayer[] = ["interface", "state", "api", "data", "auth", "delivery"];
+
 export const layerLabels: Record<StackLayer, string> = {
     interface: "Interface",
     state: "State",

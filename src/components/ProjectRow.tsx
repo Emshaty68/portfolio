@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "../content/types.ts";
 import { displayUrl } from "../lib/projects.ts";
+import { LayerStrip } from "./LayerStrip.tsx";
 
 /**
  * Compact, scannable entry for project lists. The whole row opens the project
@@ -38,6 +39,7 @@ export function ProjectRow({ project, headingLevel = "h3" }: { project: Project;
             <div className="col-start-2 flex flex-col gap-1 t-small md:col-span-4 md:col-start-9">
                 <p className="text-ink">{project.role}</p>
                 <p className="text-ink-3">{project.stack.join(", ")}</p>
+                <LayerStrip layers={project.layers} className="mt-3 max-w-[22rem]" />
                 {project.links.live && (
                     <a
                         href={project.links.live}

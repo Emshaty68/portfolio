@@ -2,20 +2,17 @@ import { Link, useParams } from "react-router";
 import { ArrowLeft } from "lucide-react";
 import { getNextProject, getProject } from "../lib/projects.ts";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.ts";
+import { projectMeta } from "../lib/meta.ts";
 import { ProjectMeta } from "../components/ProjectMeta.tsx";
 import { ProjectLinks } from "../components/ProjectLinks.tsx";
 import { Gallery } from "../components/Gallery.tsx";
+import { LayerStrip } from "../components/LayerStrip.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
 
 export function ProjectPage() {
     const { slug = "" } = useParams();
     const project = getProject(slug);
-    useDocumentMeta({
-        title: project?.title ?? "Project not found",
-        description: project?.summary,
-        path: `/projects/${slug}`,
-        image: project?.cover.src,
-    });
+    useDocumentMeta(projectMeta(slug));
 
     if (!project) return <NotFoundPage />;
 
@@ -42,6 +39,10 @@ export function ProjectPage() {
                     </div>
                     <div className="flex flex-col gap-8 md:col-span-4 md:col-start-9 md:pt-4">
                         <ProjectMeta project={project} variant="full" />
+                        <div className="flex flex-col gap-3">
+                            <p className="t-small text-ink-3">Parts of the application I worked on</p>
+                            <LayerStrip layers={project.layers} />
+                        </div>
                         <ProjectLinks project={project} />
                     </div>
                 </div>

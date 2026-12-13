@@ -53,3 +53,68 @@ test("external links use https", () => {
 test("at least one project is featured", () => {
     assert.ok(projects.some((p) => p.featured));
 });
+
+// --- Site identity, résumé and build-time SEO --------------------------------
+
+const { site } = await import("../src/content/site.ts");
+const { staticRoutes, resolveMeta } = await import("../src/lib/meta.ts");
+const { applyMeta } = await import("../build/static-pages.ts");
+const { readFileSync, readdirSync, statSync } = await import("node:fs");
+
+test("site identity is filled in", () => {
+    for (const key of ["name", "title", "headline", "intro", "description"]) {
+        assert.ok(site[key]?.trim(), `site.${key} is empty`);
+    }
+    assert.ok(site.description.includes(site.name), "description should name the site owner");
+    assert.ok(site.about.length > 0, "about copy is empty");
+});
+
+test("the previous display name no longer appears in source or the HTML template", () => {
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    const files = ["index.html", "README.md"];
+    const walk = (dir) => {
+        for (const name of readdirSync(dir)) {
+            const p = path.join(dir, name);
+            if (statSync(p).isDirectory()) walk(p);
+            else if (/\.(ts|tsx|css)$/.test(name)) files.push(path.relative(root, p));
+        }
+    };
+    walk(path.join(root, "src"));
+    for (const f of files) {
+        assert.ok(!readFileSync(path.join(root, f), "utf8").includes("Mohamed Khaled"), `old name found in ${f}`);
+    }
+});
+
+test("résumé has at least one working target", () => {
+    const { pdf, viewUrl } = site.resume;
+    assert.ok(pdf || viewUrl, "set site.resume.pdf or site.resume.viewUrl");
+    if (pdf) {
+        assert.match(pdf, /^\/.+\.pdf$/, "resume.pdf must be a root-relative .pdf path");
+        assert.ok(existsSync(path.join(publicDir, pdf)), `résumé file missing: public${pdf}`);
+    }
+    if (viewUrl) assert.match(viewUrl, /^https:\/\//);
+});
+
+test("social links use https", () => {
+    for (const s of site.social) assert.match(s.href, /^https:\/\//, `${s.label}: ${s.href}`);
+});
+
+test("every project gets a static route with its own title", () => {
+    const paths = staticRoutes().map((r) => r.path);
+    assert.ok(paths.includes("/") && paths.includes("/projects"));
+    for (const p of projects) assert.ok(paths.includes(`/projects/${p.slug}`), `no route for ${p.slug}`);
+    const m = resolveMeta(staticRoutes().find((r) => r.path === `/projects/${projects[0].slug}`), "https://x.dev");
+    assert.equal(m.title, `${projects[0].title} | ${site.name}`);
+    assert.equal(m.url, `https://x.dev/projects/${projects[0].slug}`);
+    assert.ok(m.image.startsWith("https://x.dev/"));
+});
+
+test("applyMeta fills tags and escapes values", () => {
+    const html =
+        '<title>x</title><meta name="description" content="" /><meta property="og:title" content="" /><link rel="canonical" href="" />';
+    const out = applyMeta(html, { title: 'A "B" <C>', description: "d & e", url: "https://x.dev/", image: "/i.png" });
+    assert.ok(out.includes("<title>A &quot;B&quot; &lt;C&gt;</title>"));
+    assert.ok(out.includes('<meta name="description" content="d &amp; e" />'));
+    assert.ok(out.includes('<meta property="og:title" content="A &quot;B&quot; &lt;C&gt;" />'));
+    assert.ok(out.includes('<link rel="canonical" href="https://x.dev/" />'));
+});
