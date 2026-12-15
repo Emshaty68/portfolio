@@ -16,6 +16,10 @@ export const router = createBrowserRouter([
             // Pages from the previous version of the site now live on the home page.
             { path: "about", loader: () => redirect("/#about") },
             { path: "contact", loader: () => redirect("/#contact") },
+            // Test pages for QA builds only; the condition is replaced at build time, so production has none of this.
+            ...(import.meta.env.VITE_QA_ROUTES === "1"
+                ? [{ path: "__qa/three", lazy: async () => ({ Component: (await import("./pages/QaThreePage.tsx")).default }) }]
+                : []),
             { path: "*", Component: NotFoundPage },
         ],
     },

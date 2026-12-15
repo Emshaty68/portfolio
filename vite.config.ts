@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
         },
         build: {
             target: "es2022",
+            // The lazy 3D chunk is ~930 KB minified by design (three.js + R3F). Size is
+            // enforced in gzip by scripts/check-budgets.mjs, not by this warning.
+            chunkSizeWarningLimit: 1000,
         },
     };
 });

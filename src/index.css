@@ -266,3 +266,33 @@ html.theme-vt::view-transition-new(root) {
 html.theme-vt::view-transition-new(root) {
     z-index: 1;
 }
+
+/* ---------------------------------------------------------------------------
+   3D island (src/three/). The poster holds the slot's size, so the scene's
+   arrival never shifts layout; the canvas fades in over it after its first
+   frame.
+   --------------------------------------------------------------------------- */
+.three-slot {
+    position: relative;
+    overflow: hidden;
+}
+.three-slot-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+.three-slot-stage {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+.three-slot[data-live] .three-slot-stage {
+    opacity: 1;
+}
+.three-slot[data-live] .three-slot-poster {
+    opacity: 0;
+}

@@ -7,3 +7,6 @@ dist
 .vscode
 *.log
 .tmp
+dist-qa
+test-results
+playwright-report
