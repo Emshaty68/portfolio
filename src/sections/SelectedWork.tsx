@@ -2,6 +2,7 @@ import { SectionHeading } from "../components/SectionHeading.tsx";
 import { ProjectFeature } from "../components/ProjectFeature.tsx";
 import { ProjectRow } from "../components/ProjectRow.tsx";
 import { Action } from "../components/Action.tsx";
+import { useReveal } from "../motion/useReveal.ts";
 import { getFeaturedProjects, getOtherProjects, projects } from "../lib/projects.ts";
 
 /** How many non-featured projects to list on the home page before linking to /projects. */
@@ -11,6 +12,7 @@ export function SelectedWork() {
     const featured = getFeaturedProjects();
     const others = getOtherProjects();
     const shown = others.slice(0, MORE_LIMIT);
+    const moreRef = useReveal<HTMLUListElement>();
 
     return (
         <section id="work" aria-labelledby="work-title" className="container-page py-16 md:py-24">
@@ -30,7 +32,7 @@ export function SelectedWork() {
             {shown.length > 0 && (
                 <div className="mt-20 md:mt-28">
                     <h3 className="t-h3 mb-6">More projects</h3>
-                    <ul className="border-b border-rule">
+                    <ul ref={moreRef} className="border-b border-rule">
                         {shown.map((p) => (
                             <ProjectRow key={p.slug} project={p} />
                         ))}

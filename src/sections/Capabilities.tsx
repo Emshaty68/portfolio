@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { capabilities } from "../content/capabilities.ts";
 import { SectionHeading } from "../components/SectionHeading.tsx";
 import { getProjectsByLayer } from "../lib/projects.ts";
+import { useReveal } from "../motion/useReveal.ts";
 
 /** A small vertical stack with the current layer filled in. */
 function LayerMarker({ index, total }: { index: number; total: number }) {
@@ -15,6 +16,7 @@ function LayerMarker({ index, total }: { index: number; total: number }) {
 }
 
 export function Capabilities() {
+    const listRef = useReveal<HTMLOListElement>();
     return (
         <section id="capabilities" aria-labelledby="capabilities-title" className="container-page py-16 md:py-24">
             <SectionHeading id="capabilities-title" title="Capabilities">
@@ -24,7 +26,7 @@ export function Capabilities() {
                 </p>
             </SectionHeading>
 
-            <ol className="mt-12 md:mt-16">
+            <ol ref={listRef} className="mt-12 md:mt-16">
                 {capabilities.map((c, i) => {
                     const used = getProjectsByLayer(c.layer);
                     return (

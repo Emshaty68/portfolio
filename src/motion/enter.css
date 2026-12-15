@@ -1,0 +1,42 @@
+/* ---------------------------------------------------------------------------
+   First-load entrance, in CSS so it starts with first paint (GSAP loads only
+   after the page is idle; see src/motion/gsap.ts).
+
+   .enter-rise is for the LCP element (the hero heading): it moves with
+   transform only and is fully opaque from the first frame, so the browser
+   counts it as painted at once. Everything else may fade.
+
+   Reduced motion: the global rule in index.css shortens every animation to
+   0.01 ms, so each element simply appears in its end state.
+   --------------------------------------------------------------------------- */
+@keyframes enter-rise {
+    from {
+        transform: translateY(0.22em);
+    }
+}
+
+@keyframes enter-fade {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+}
+
+@keyframes enter-draw {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+.enter-rise {
+    animation: enter-rise var(--dur-slow) var(--ease-out-quint) both;
+}
+
+.enter-fade {
+    animation: enter-fade 0.7s var(--ease-out-quint) both;
+}
+
+.enter-draw {
+    transform-origin: left center;
+    animation: enter-draw 1.1s var(--ease-out-quint) both;
+}
