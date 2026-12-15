@@ -33,7 +33,7 @@ test("the Lights switch toggles by keyboard, persists and updates the browser co
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", BG.light);
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
     await expect(page.locator("html")).not.toHaveClass(/theme-vt/);
-    await page.goto("/projects/masar");
+    await page.goto("/work/masar");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 

@@ -2,10 +2,10 @@ import type { Project } from "./types.ts";
 
 /**
  * All projects, in display order. The first featured projects appear large on
- * the home page; the rest are listed below them and on /projects.
+ * the home page; the rest are listed below them and on /work.
  *
  * Adding a project:
- *   1. Put screenshots in public/images/projects/<slug>/ (WebP, ~1600px wide).
+ *   1. Put screenshots in public/images/work/<slug>/ (WebP, ~1600px wide).
  *   2. Add an entry below. Only `slug`, `title`, `summary`, `description`,
  *      `category`, `status`, `role`, `stack`, `layers`, `links` and `cover`
  *      are required.

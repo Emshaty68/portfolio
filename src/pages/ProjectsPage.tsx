@@ -25,7 +25,7 @@ export function ProjectsPage() {
 
     return (
         <div className="container-page pb-8 pt-14 md:pt-24">
-            <h1 className="t-h1">Projects</h1>
+            <h1 className="t-h1">Work</h1>
             <p className="t-lead mt-5 max-w-[40rem] text-ink-2">
                 Everything I've shipped, with my role and the stack for each. Select a project for screenshots and
                 details.

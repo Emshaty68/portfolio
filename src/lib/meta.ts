@@ -10,7 +10,7 @@ export interface PageMeta {
     /** Page title without the site name. Omit on the home page. */
     title?: string;
     description?: string;
-    /** Path of the page, e.g. "/projects/masar". */
+    /** Path of the page, e.g. "/work/masar". */
     path: string;
     /** Root-relative or absolute image for link previews. */
     image?: string;
@@ -34,9 +34,9 @@ export function resolveMeta({ title, description, path, image }: PageMeta, origi
 }
 
 export const projectsPageMeta: PageMeta = {
-    title: "Projects",
+    title: "Work",
     description: `Web applications built by ${site.name}, with role, stack and links for each.`,
-    path: "/projects",
+    path: "/work",
 };
 
 export function projectMeta(slug: string): PageMeta {
@@ -44,7 +44,7 @@ export function projectMeta(slug: string): PageMeta {
     return {
         title: p?.title ?? "Project not found",
         description: p?.summary,
-        path: `/projects/${slug}`,
+        path: `/work/${slug}`,
         image: p?.cover.src,
     };
 }

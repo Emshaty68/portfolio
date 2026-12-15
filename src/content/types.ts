@@ -3,7 +3,7 @@
  *
  * Everything the site renders about projects, experience and capabilities is
  * typed here. To add a project, add one entry to `projects.ts` and drop its
- * images into `public/images/projects/<slug>/`. No component changes needed.
+ * images into `public/images/work/<slug>/`. No component changes needed.
  */
 
 /** The layers of a web application. Used to connect projects to capabilities. */
@@ -36,7 +36,7 @@ export interface ProjectSection {
 }
 
 export interface Project {
-    /** URL segment: /projects/<slug>. Must be unique, lowercase, kebab-case. */
+    /** URL segment: /work/<slug>. Must be unique, lowercase, kebab-case. */
     slug: string;
     title: string;
     /** One sentence. Shown in lists and as the page description. */

@@ -10,7 +10,7 @@ export function SiteFooter() {
                 </p>
                 <ul className="flex flex-wrap gap-x-6 gap-y-2">
                     <li>
-                        <Link to="/projects" className="hover:text-ink">
+                        <Link to="/work" className="hover:text-ink">
                             All projects
                         </Link>
                     </li>

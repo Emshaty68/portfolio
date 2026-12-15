@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, useStoredTheme } from "./fixtures.ts";
 
-const routes = ["/", "/projects", "/projects/masar", "/projects/learn2ux", "/projects/not-a-project", "/not-a-page"];
+const routes = ["/", "/work", "/work/masar", "/work/learn2ux", "/work/not-a-project", "/not-a-page"];
 
 for (const theme of ["dark", "light"] as const) {
     test.describe(`${theme} theme`, () => {
@@ -25,7 +25,7 @@ for (const theme of ["dark", "light"] as const) {
 }
 
 test("project page has its own title and an image lightbox", async ({ page }) => {
-    await page.goto("/projects/learn2ux");
+    await page.goto("/work/learn2ux");
     await expect(page).toHaveTitle(/^Learn2UX \|/);
     const enlarge = page.locator('button[aria-label^="Enlarge"]').first();
     await enlarge.click();
@@ -37,6 +37,31 @@ test("project page has its own title and an image lightbox", async ({ page }) =>
 test("legacy /about redirects to the section", async ({ page }) => {
     await page.goto("/about");
     await expect(page).toHaveURL(/\/#about$/);
+});
+
+test("old project URLs redirect permanently to /work, keeping the query", async ({ page, request }) => {
+    for (const [from, to] of [
+        ["/projects", "/work"],
+        ["/projects/masar", "/work/masar"],
+        ["/projects?type=full-stack", "/work?type=full-stack"],
+    ]) {
+        const res = await request.get(from, { maxRedirects: 0 });
+        expect(res.status(), from).toBe(308);
+        expect(res.headers()["location"], from).toBe(to);
+    }
+    await page.goto("/projects/learn2ux");
+    await expect(page).toHaveURL(/\/work\/learn2ux$/);
+    await expect(page.locator("#project-title")).toBeVisible();
+});
+
+test("the router redirects old project URLs during client-side navigation", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(() => {
+        history.pushState(null, "", "/projects/masar");
+        dispatchEvent(new PopStateEvent("popstate"));
+    });
+    await expect(page).toHaveURL(/\/work\/masar$/);
+    await expect(page.locator("#project-title")).toBeVisible();
 });
 
 test("skip link is first in the tab order", async ({ page }) => {
@@ -60,7 +85,7 @@ test("contact form validates, then reports a failed send", async ({ page }) => {
 
 test("header navigation reaches sections from another page", async ({ page }, info) => {
     test.skip(info.project.name === "mobile", "desktop navigation");
-    await page.goto("/projects");
+    await page.goto("/work");
     await page.locator("header nav").getByRole("link", { name: "Contact" }).click();
     await expect(page).toHaveURL(/\/#contact$/);
     await expect(page.locator("#contact-title")).toBeInViewport();

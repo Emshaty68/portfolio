@@ -3,7 +3,7 @@ import { test, expect } from "./fixtures.ts";
 // The fixture fails any test with a CSP violation; this one walks every route,
 // toggles the theme on each and brings the 3D island up, so every feature runs
 // under the production policy at least once (plan task F-07).
-const routes = ["/", "/projects", "/projects/masar", "/projects/learn2ux", "/projects/donatella", "/__qa/three?tier=3"];
+const routes = ["/", "/work", "/work/masar", "/work/learn2ux", "/work/donatella", "/__qa/three?tier=3"];
 
 test("every route runs under the production CSP with the theme toggled", async ({ page }) => {
     for (const route of routes) {

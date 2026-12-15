@@ -2,15 +2,15 @@ import { test, expect, useStoredTheme } from "./fixtures.ts";
 
 const pages = [
     { path: "/", heading: "#hero-title" },
-    { path: "/projects", heading: "main h1" },
-    { path: "/projects/masar", heading: "#project-title" },
+    { path: "/work", heading: "main h1" },
+    { path: "/work/masar", heading: "#project-title" },
 ];
 
 test("the HTML response already holds each page's content", async ({ request }) => {
     const home = await (await request.get("/")).text();
     expect(home).toContain('id="hero-title"'); // the LCP element, before any JavaScript runs
     expect(home).toContain('data-path="/"');
-    const masar = await (await request.get("/projects/masar")).text();
+    const masar = await (await request.get("/work/masar")).text();
     expect(masar).toMatch(/<h1 id="project-title"[^>]*>Masar/);
     const shell = await (await request.get("/not-a-page")).text();
     expect(shell).toContain('<div id="root"></div>'); // unknown URLs get the empty shell, not the home page
@@ -57,6 +57,6 @@ test.describe("without JavaScript", () => {
 });
 
 test("a filtered URL renders on the client without hydration errors", async ({ page }) => {
-    await page.goto("/projects?type=full-stack");
+    await page.goto("/work?type=full-stack");
     await expect(page.getByRole("button", { name: /Full stack/ })).toHaveAttribute("aria-pressed", "true");
 });

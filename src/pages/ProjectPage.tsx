@@ -25,7 +25,7 @@ export function ProjectPage() {
     return (
         <article aria-labelledby="project-title">
             <header className="container-page pt-10 md:pt-16">
-                <Link to="/projects" className="inline-flex items-center gap-2 t-small text-ink-2 hover:text-ink">
+                <Link to="/work" className="inline-flex items-center gap-2 t-small text-ink-2 hover:text-ink">
                     <ArrowLeft size={16} aria-hidden />
                     All projects
                 </Link>
@@ -108,7 +108,7 @@ export function ProjectPage() {
             {next && next.slug !== project.slug && (
                 <nav aria-label="Next project" className="container-page mt-24 md:mt-32">
                     <Link
-                        to={`/projects/${next.slug}`}
+                        to={`/work/${next.slug}`}
                         className="group grid gap-2 border-t border-rule pt-8 md:grid-cols-12 md:gap-8"
                     >
                         <span className="t-label md:col-span-4 md:pt-3">Next project</span>

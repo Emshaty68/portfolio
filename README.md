@@ -20,7 +20,7 @@ Requires Node 22.18 or newer (`npm test` relies on Node's built-in TypeScript ty
 2. Add an entry to `src/content/projects.ts`. The `Project` type in `src/content/types.ts` documents every field; most are optional.
 3. Run `npm test`.
 
-That one entry produces the home page presentation, the row on `/projects`, the project page at `/projects/<slug>` (with its own static HTML, title and link preview), the "Used in" links in the capabilities section, the sitemap entry and the "Next project" link.
+That one entry produces the home page presentation, the row on `/work`, the case study at `/work/<slug>` (with its own static HTML, title and link preview), the "Used in" links in the capabilities section, the sitemap entry and the "Next project" link.
 
 - Order in the array is display order.
 - `featured: true` gives a project the large presentation on the home page. Leave it off for the compact list.
@@ -50,9 +50,13 @@ Copy `.env.example` to `.env.local`. All values are public, browser-side setting
 
 The EmailJS template receives `name`, `email` and `message`. In the EmailJS dashboard, restrict the allowed origins to your domain.
 
+## Moved URLs
+
+`/projects` and `/projects/<slug>` moved to `/work` and `/work/<slug>`. `src/lib/redirects.ts` lists them; `vercel.json` answers them with a permanent 308 (a test keeps the two in step), and the router redirects them during client-side navigation.
+
 ## SEO and link previews
 
-This is a single-page app, but crawlers and link-preview bots don't run JavaScript. `build/static-pages.ts` (a small Vite plugin) fills `index.html`'s title, description, canonical, Open Graph and JSON-LD tags from `src/content`, then writes a copy per route (`dist/projects/index.html`, `dist/projects/<slug>/index.html`) with that page's own tags. It also writes `robots.txt`, and `sitemap.xml` when `VITE_SITE_URL` is set. In the browser, `useDocumentMeta` keeps the same tags in sync during navigation, using the same functions in `src/lib/meta.ts`.
+This is a single-page app, but crawlers and link-preview bots don't run JavaScript. `build/static-pages.ts` (a small Vite plugin) fills `index.html`'s title, description, canonical, Open Graph and JSON-LD tags from `src/content`, then writes a copy per route (`dist/work/index.html`, `dist/work/<slug>/index.html`) with that page's own tags. It also writes `robots.txt`, and `sitemap.xml` when `VITE_SITE_URL` is set. In the browser, `useDocumentMeta` keeps the same tags in sync during navigation, using the same functions in `src/lib/meta.ts`.
 
 ## Deployment
 
@@ -66,7 +70,7 @@ src/
   lib/         project queries and page metadata
   components/  shared UI: header, footer, project presentations, layer strip, gallery
   sections/    home page sections
-  pages/       routes: home, projects, project detail, not found
+  pages/       routes: home, work index, case study, not found
   hooks/       document title and meta tags
 build/         Vite plugin for per-route HTML, robots.txt and sitemap.xml
 scripts/       content validation tests

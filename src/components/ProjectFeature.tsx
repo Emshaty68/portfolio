@@ -17,7 +17,7 @@ interface ProjectFeatureProps {
 /** Large presentation for featured projects on the home page. */
 export function ProjectFeature({ project, index, reverse = false, priority = false }: ProjectFeatureProps) {
     const headingId = `project-${project.slug}`;
-    const href = `/projects/${project.slug}`;
+    const href = `/work/${project.slug}`;
     return (
         <article aria-labelledby={headingId} className="grid items-center gap-8 md:grid-cols-12 md:gap-10">
             <Link

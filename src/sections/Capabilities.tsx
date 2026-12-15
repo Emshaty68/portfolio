@@ -48,7 +48,7 @@ export function Capabilities() {
                                     <ul className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
                                         {used.map((p) => (
                                             <li key={p.slug}>
-                                                <Link to={`/projects/${p.slug}`} className="link hover:text-accent">
+                                                <Link to={`/work/${p.slug}`} className="link hover:text-accent">
                                                     {p.title}
                                                 </Link>
                                             </li>

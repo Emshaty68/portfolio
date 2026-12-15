@@ -15,7 +15,7 @@ export function ProjectLinks({ project, withCaseStudy = false }: ProjectLinksPro
     return (
         <div className="flex flex-wrap items-center gap-3">
             {withCaseStudy && (
-                <Action href={`/projects/${project.slug}`} variant="primary" aria-label={`View project: ${project.title}`}>
+                <Action href={`/work/${project.slug}`} variant="primary" aria-label={`View project: ${project.title}`}>
                     View project
                 </Action>
             )}

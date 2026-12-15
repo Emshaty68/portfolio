@@ -5,7 +5,7 @@ import { Action } from "../components/Action.tsx";
 import { useReveal } from "../motion/useReveal.ts";
 import { getFeaturedProjects, getOtherProjects, projects } from "../lib/projects.ts";
 
-/** How many non-featured projects to list on the home page before linking to /projects. */
+/** How many non-featured projects to list on the home page before linking to /work. */
 const MORE_LIMIT = 4;
 
 export function SelectedWork() {
@@ -42,7 +42,7 @@ export function SelectedWork() {
 
             {projects.length > featured.length + shown.length || shown.length > 0 ? (
                 <div className="mt-10">
-                    <Action href="/projects" variant="secondary">
+                    <Action href="/work" variant="secondary">
                         All projects ({projects.length})
                     </Action>
                 </div>

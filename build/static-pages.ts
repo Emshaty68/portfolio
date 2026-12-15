@@ -4,6 +4,7 @@ import path from "node:path";
 import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import { personJsonLd, resolveMeta, staticRoutes, type ResolvedMeta } from "../src/lib/meta.ts";
 import { site } from "../src/content/site.ts";
+import { legacyDestination } from "../src/lib/redirects.ts";
 
 const escapeAttr = (s: string) =>
     s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -49,10 +50,17 @@ export function staticPages(origin: string): Plugin {
             isBuild = config.command === "build";
         },
         configurePreviewServer(server) {
-            // Serve /projects/masar from projects/masar/index.html, as static hosts like Vercel do,
+            // Serve /work/masar from work/masar/index.html, as static hosts like Vercel do,
             // and any other path from spa.html.
-            server.middlewares.use((req, _res, next) => {
+            server.middlewares.use((req, res, next) => {
                 const [url, query = ""] = (req.url ?? "/").split("?");
+                // Moved URLs get the same permanent redirect as vercel.json gives them.
+                const moved = legacyDestination(url);
+                if (moved) {
+                    res.statusCode = 308;
+                    res.setHeader("Location", moved + (query ? `?${query}` : ""));
+                    return res.end();
+                }
                 if (url === "/" || path.extname(url)) return next();
                 const page = path.join(outDir, url, "index.html");
                 // Prerendered route, or else the empty shell (vercel.json rewrites to it the same way).

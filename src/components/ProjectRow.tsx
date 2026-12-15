@@ -27,7 +27,7 @@ export function ProjectRow({ project, headingLevel = "h3" }: { project: Project;
             <div className="flex flex-col gap-1.5 md:col-span-5">
                 <Heading className="t-h3">
                     <Link
-                        to={`/projects/${project.slug}`}
+                        to={`/work/${project.slug}`}
                         className="after:absolute after:inset-0 after:content-[''] group-hover:text-accent transition-colors"
                     >
                         {project.title}

@@ -3,7 +3,7 @@
         "collect": {
             "staticDistDir": "./dist",
             "isSinglePageApplication": true,
-            "url": ["http://localhost/", "http://localhost/projects/masar"],
+            "url": ["http://localhost/", "http://localhost/work/masar"],
             "numberOfRuns": 3,
             "settings": { "chromeFlags": "--headless=new --no-sandbox" }
         },

@@ -133,11 +133,11 @@ test("social links use https", () => {
 
 test("every project gets a static route with its own title", () => {
     const paths = staticRoutes().map((r) => r.path);
-    assert.ok(paths.includes("/") && paths.includes("/projects"));
-    for (const p of projects) assert.ok(paths.includes(`/projects/${p.slug}`), `no route for ${p.slug}`);
-    const m = resolveMeta(staticRoutes().find((r) => r.path === `/projects/${projects[0].slug}`), "https://x.dev");
+    assert.ok(paths.includes("/") && paths.includes("/work"));
+    for (const p of projects) assert.ok(paths.includes(`/work/${p.slug}`), `no route for ${p.slug}`);
+    const m = resolveMeta(staticRoutes().find((r) => r.path === `/work/${projects[0].slug}`), "https://x.dev");
     assert.equal(m.title, `${projects[0].title} | ${site.brand}`);
-    assert.equal(m.url, `https://x.dev/projects/${projects[0].slug}`);
+    assert.equal(m.url, `https://x.dev/work/${projects[0].slug}`);
     assert.ok(m.image.startsWith("https://x.dev/"));
 });
 
@@ -149,4 +149,30 @@ test("applyMeta fills tags and escapes values", () => {
     assert.ok(out.includes('<meta name="description" content="d &amp; e" />'));
     assert.ok(out.includes('<meta property="og:title" content="A &quot;B&quot; &lt;C&gt;" />'));
     assert.ok(out.includes('<link rel="canonical" href="https://x.dev/" />'));
+});
+
+// --- Moved URLs --------------------------------------------------------------
+
+const { legacyRedirects, legacyDestination } = await import("../src/lib/redirects.ts");
+
+test("vercel.json redirects match the legacy redirect list and are permanent", () => {
+    const vercel = JSON.parse(readFileSync(fileURLToPath(new URL("../vercel.json", import.meta.url)), "utf8"));
+    assert.deepEqual(
+        vercel.redirects,
+        legacyRedirects.map((r) => ({ ...r, permanent: true })),
+    );
+});
+
+test("old project URLs map to /work", () => {
+    assert.equal(legacyDestination("/projects"), "/work");
+    assert.equal(legacyDestination("/projects/"), "/work");
+    assert.equal(legacyDestination("/projects/masar"), "/work/masar");
+    assert.equal(legacyDestination("/projects/masar/"), "/work/masar");
+    assert.equal(legacyDestination("/work/masar"), null);
+    assert.equal(legacyDestination("/projects/masar/extra"), null);
+    assert.equal(legacyDestination("/"), null);
+});
+
+test("no static route or sitemap entry uses an old URL", () => {
+    for (const { path: p } of staticRoutes()) assert.equal(legacyDestination(p), null, `${p} is a moved URL`);
 });
