@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations) and 3 (Content and structure) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9. Phase 4 (Hero and How I build, 3D) is next.
+**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations), 3 (Content and structure) and 4 (Hero and How I build, 3D) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9. Phase 5 (Work and case studies) is next.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -925,6 +925,30 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Tech:** React.
 
 ### Phase 4: Hero and How I build (3D)
+
+> **Status (15 Dec 2026): done, except two acceptance checks that need real hardware (below).** Each task is committed separately and covered by tests (`scripts/three.test.mjs`, `e2e/three.spec.ts`, `e2e/home.spec.ts`). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | H-01 Stack scene | `efa485b` | One canvas fixed behind the home page draws the Stack into the anchor on screen: assembled in the hero, hidden over Work, separating as How I build arrives. Six slabs labelled from `capabilities.ts`, theme materials and lights from the tokens, a key light that follows the mouse. Loads after load and idle at tier ≥ 1; posters stay for tier 0, before the first frame, and on a lost context. |
+> | H-02 Explode and active layer | `ccf2688` | The explode is a function of the How I build anchor's position (0 as it enters, 1 once pinned), so it is reversible and right at any scroll speed or after a resize. The row being read is marked and its slab slides out with its edge lit. Reduced motion shows the exploded state with no scroll motion. No long tasks while wheel-scrolling through the section and back (tiers 3 and 2, headless). |
+> | H-03 Posters, OG image | `e8d111b` | `npm run posters` renders the posters from the production scene in their anchors' boxes; How I build has its own exploded poster. 23–47 KB each (budget 60). Tier 0 matches the live frame (extent within 1–2 px). The OG image shows the Stack. |
+> | QA overrides | `45943ee` | The `?tier` override was in production builds (inert); it and the new `?dpr` override are now compiled out, and `npm run budgets` fails if either returns. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s (the wordmark), TBT 30 ms, CLS 0.001; `/work/masar` Performance 100, LCP 1.1 s, CLS 0.022. Lighthouse's headless Chrome renders WebGL in software, so it gets tier 0 and these show the poster path. Initial JS 116.2 KB gz; 3D 248.7 KB gz (Stage and StackScene chunks; limit 260).
+>
+> **Not verified here, needing real hardware or a deployment:**
+> - **GPU frame time (≤ 1.5 ms on a mid desktop) and 60 fps on a 2021 mid-range phone (H-01).** This container has no GPU; WebGL runs in SwiftShader. Check with the Performance panel on real devices before release.
+> - **The OG image in a link-preview tool (H-03).** It needs a public URL.
+> - **One headless-only artefact:** in SwiftShader, an opaque sticky header makes the compositor drop the canvas's bottom 73 px (the header's height, flipped). It disappears when the header is not fully opaque, so it is a software-compositing issue, but confirm on a real GPU that the Stack is never cut at the bottom of the screen.
+>
+> **Where the build departed from this plan, and why:**
+> - **No ScrollTrigger (H-02).** The explode reads the anchor's position each frame with plain scroll maths, which is all it needs; the motion chunk stays at 31 KB instead of 48.
+> - **One fixed canvas with two anchors, not one scene per slot (H-01).** The Stack is one object that travels from the hero to How I build, and the page holds one WebGL context.
+> - **Canvas-texture labels, not SDF text (H-01).** As in F-05: no troika, no workers or font fetches for the CSP to allow.
+> - **The environment is three light panels baked with `PMREMGenerator`, and the contact shadow a drawn texture (H-01)**, instead of drei's `Environment` and `ContactShadows`, which would bring HDR loaders and a second render pass.
+> - **The lights turn with the object (H-03).** The prototype orbited its camera; the production scene turns the object, so the lights sit in the posed group to light the front faces as approved. Rendering the posters is what showed the difference.
+> - **On phones the Stack still sits beside the wordmark, not behind the type (C-03 note).** Drawing behind the type is possible now, but it would cover the wordmark the LCP test protects; left as is.
 
 **H-01: Stack scene**
 - **Objective:** the hero object.
