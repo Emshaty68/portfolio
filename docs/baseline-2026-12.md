@@ -1,0 +1,61 @@
+# Performance and quality baseline, December 2026 (task A-02)
+
+This is the reference point for the transformation. Every later phase is compared against these numbers.
+
+## Method
+
+- **Build:** `main` at `814df95`, built with `npm run build`, served locally with `vite preview` (gzip).
+- **Why local:** the production URL isn't reachable from the build sandbox. The local preview serves the same build output but has no CDN and no network latency of its own. Lighthouse's simulated throttling models a mobile connection either way.
+- **Tool:** Lighthouse 12.8.2 with headless Chromium 1243. Each figure is the median of 3 runs.
+- **Mobile profile:** Moto G-class emulation, 4× CPU slowdown, 150 ms RTT, about 1.6 Mbps.
+- **Desktop profile:** the `desktop` preset.
+- `VITE_SITE_URL` was not set, which affects the SEO score (see the notes).
+
+## Results
+
+| Page | Form factor | Performance | Accessibility | Best practices | SEO | FCP | LCP | TBT | CLS |
+|---|---|---|---|---|---|---|---|---|---|
+| `/` | mobile | 98 | 100 | 100 | 92 | 1.81 s | 2.07 s | 33 ms | 0.000 |
+| `/` | desktop | 100 | 100 | 100 | 92 | 0.41 s | 0.49 s | 0 ms | 0.000 |
+| `/projects/masar` | mobile | 98 | 100 | 100 | 92 | 1.81 s | 1.96 s | 23 ms | 0.021 |
+| `/projects/masar` | desktop | 100 | 100 | 100 | 92 | 0.40 s | 0.48 s | 0 ms | 0.001 |
+
+FCP is First Contentful Paint, LCP is Largest Contentful Paint, TBT is Total Blocking Time and CLS is Cumulative Layout Shift.
+
+**Home page transfer (mobile, first load):** 349 KB over 10 requests.
+
+| Type | Transfer |
+|---|---|
+| JS | 91 KB |
+| Fonts | 96 KB |
+| Images | 153 KB |
+| CSS | 7 KB |
+
+**Bundle (gzip -9):**
+
+| Asset | Size |
+|---|---|
+| Initial JS | 92 KB |
+| CSS | 7 KB |
+| Contact-form chunk (loaded on submit) | 1.5 KB |
+| Font files (3 subsets, raw) | 148 KB |
+
+**Accessibility:** axe-core 4 found 0 violations on all 7 routes (December 2026 QA).
+
+## Notes
+
+1. **SEO 92:** the only failing audit is `canonical`. The tag is empty because `VITE_SITE_URL` isn't set in this build. **Action:** confirm that `VITE_SITE_URL` is set in the Vercel project. If it isn't, production has the same failure and no image in link previews.
+2. **First paint waits for JavaScript.** FCP on mobile is 1.8 s because the page content is rendered by JavaScript (`#root` is empty in the HTML). Task F-08 (prerendering) targets this.
+3. **The home page LCP element is the header name, not the hero heading.** The hero heading starts at opacity 0 (CSS entrance animation), and Lighthouse doesn't count invisible elements as LCP candidates. The new motion system (F-04) must keep the LCP element visible at first paint and animate something else, or animate only `transform`.
+4. **CLS 0.021 on the case study (mobile)** is one shift, attributed to the metadata column (`div.flex.flex-col.gap-8.md:col-span-4`). The cause hasn't been diagnosed yet. It is below the 0.05 budget; investigate it in W-03. On desktop, the only shift is 0.001 on the `h1`.
+5. **Run-to-run spread:** home mobile LCP ranged from 1.81 to 2.41 s across the three runs (median 2.07 s). Treat differences smaller than about 0.3 s as noise.
+
+## Budgets to hold during the transformation
+
+The full budget table is in §10 of the plan. These are the regression lines:
+
+- Mobile Performance must stay **≥ 90** (today 98) after the 3D island ships.
+- Mobile LCP **≤ 2.5 s** (today 2.07 s). It should *improve* after F-08.
+- Initial JS **≤ 130 KB gz** (today 92 KB); the 3D code stays out of it.
+- CLS **≤ 0.05** (today ≤ 0.021).
+- Accessibility **100** and 0 axe violations in both themes.
