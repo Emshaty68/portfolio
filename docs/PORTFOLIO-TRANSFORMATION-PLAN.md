@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations), 3 (Content and structure) and 4 (Hero and How I build, 3D) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9. Phase 5 (Work and case studies) is next.
+**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations), 3 (Content and structure), 4 (Hero and How I build, 3D) and 5 (Work and case studies, except the new captures and the optional video loops) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -989,6 +989,26 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Tech:** three, Playwright.
 
 ### Phase 5: Work and case studies
+
+> **Status (15 Dec 2026): done, except the new 2× captures (blocked) and W-02 (optional, not started).** Each task is committed separately and covered by tests (`e2e/work.spec.ts`, `e2e/case-study.spec.ts`, `e2e/transition.spec.ts`; axe now runs on all five case studies in both themes). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | W-01 Light-table plates | `0b3e2bc` | Featured projects are plates: the screenshot on a raised plate, a serif title, index and type line, facts, layer strip, live site. The whole plate opens the case study; the live-site link stays its own target. The key light follows the pointer across the screenshot. The rest form a type-only index. `/work` shows every project as a plate. Images lazy with explicit sizes; CLS while scrolling `/` and `/work` under 0.01. |
+> | W-03 Case-study layout | `d1f0dbd` | The approved prototype's spread: serif title at display size, summary at 30ch, cover across the measure, facts in a sticky column beside the text, em-dash lists, the next project in the serif. Only sections with content render. The case-study CLS (baseline note 4) falls from 0.022 to 0.001. |
+> | W-04 Cover View Transition | `764238a` | Cover and title morph from plate to case study and back (Back replays it in reverse); the header stays on top. Back and Forward now restore the page's scroll position, so the cover returns to its plate. Off under reduced motion and Save-Data, and during the theme switch's reveal. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s, CLS 0.001; `/work/masar` Performance 100, Accessibility 100, LCP 1.2 s, CLS 0.001. Initial JS 115.9 KB gz.
+>
+> **Not done or not verified here:**
+> - **New 2× captures (W-01 dependency).** learn2ux.com, ksadonatella.tech, amenstories.com and www.antje-k.art reset the connection during the TLS handshake from this environment, although they are on its allowlist (masar.work loads). The plates use the existing ~1× screenshots, and the Donatella cover still shows an "Activate Windows" watermark. Capture from a machine that can reach the sites, or supply the images.
+> - **W-02 video loops** are optional and were not started; they need the same access to the live sites.
+> - **W-04 in Safari and Firefox 144+.** Only Chromium is available here; the tests run in Chromium. Browsers without View Transitions change pages instantly by design.
+>
+> **Where the build departed from this plan, and why:**
+> - **Plates sit side by side only from 64rem (W-01).** At 48rem the text column could not hold the layer strip's six labels; tablets get the stacked phone layout with a wider measure.
+> - **The layer strip folds into rows of three under 26rem (W-03).** Its labels collided on phones, on plates and case studies alike.
+> - **Per-project transition names (W-04)** (`cover-<slug>`, `title-<slug>`) rather than one name moved to the clicked plate, so Back works without tracking which plate was opened.
 
 **W-01: Light-table project plates**
 - **Objective:** projects as the strongest section.
