@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { useWorkTransition } from "../motion/viewTransition.ts";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "../content/types.ts";
 import { displayUrl } from "../lib/projects.ts";
@@ -9,6 +10,7 @@ import { displayUrl } from "../lib/projects.ts";
  * live-site link sits above that hit area so it stays clickable.
  */
 export function ProjectIndexRow({ project, index }: { project: Project; index: number }) {
+    const transition = useWorkTransition();
     return (
         <li className="index-row group">
             <span className="t-meta text-ink-3" aria-hidden>
@@ -16,7 +18,11 @@ export function ProjectIndexRow({ project, index }: { project: Project; index: n
             </span>
             <div className="flex flex-col gap-1">
                 <h3 className="t-h3">
-                    <Link to={`/work/${project.slug}`} className="index-link transition-colors group-hover:text-accent">
+                    <Link
+                        to={`/work/${project.slug}`}
+                        className="index-link transition-colors group-hover:text-accent"
+                        viewTransition={transition}
+                    >
                         {project.title}
                     </Link>
                 </h3>

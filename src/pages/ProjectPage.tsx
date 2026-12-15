@@ -8,6 +8,7 @@ import { ProjectLinks } from "../components/ProjectLinks.tsx";
 import { Gallery } from "../components/Gallery.tsx";
 import { LayerStrip } from "../components/LayerStrip.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
+import { morph, useWorkTransition } from "../motion/viewTransition.ts";
 
 /**
  * A case study, set like an editorial spread: the project's name in the serif
@@ -18,6 +19,7 @@ export function ProjectPage() {
     const { slug = "" } = useParams();
     const project = getProject(slug);
     useDocumentMeta(projectMeta(slug));
+    const transition = useWorkTransition();
 
     if (!project) return <NotFoundPage />;
 
@@ -28,7 +30,7 @@ export function ProjectPage() {
     return (
         <article aria-labelledby="project-title">
             <header className="container-page pt-10 md:pt-14">
-                <Link to="/work" className="case-back t-meta text-ink-2 hover:text-ink">
+                <Link to="/work" className="case-back t-meta text-ink-2 hover:text-ink" viewTransition={transition}>
                     <span aria-hidden>← </span>All work
                 </Link>
                 <p className="t-meta mt-10 flex items-center gap-3 text-ink-3 md:mt-14">
@@ -36,14 +38,14 @@ export function ProjectPage() {
                     <span aria-hidden className="h-px w-8 bg-rule" />
                     {meta.join(" · ")}
                 </p>
-                <h1 id="project-title" className="case-title t-serif">
+                <h1 id="project-title" className="case-title t-serif vt-morph" style={morph.title(project.slug)}>
                     {project.title}
                 </h1>
                 <p className="case-summary t-lead">{project.summary}</p>
             </header>
 
             <div className="container-page mt-12 md:mt-16">
-                <figure className="case-media frame">
+                <figure className="case-media frame vt-morph" style={morph.cover(project.slug)}>
                     <img
                         src={project.cover.src}
                         alt={project.cover.alt}
@@ -111,7 +113,7 @@ export function ProjectPage() {
 
             {next && next.slug !== project.slug && (
                 <nav aria-label="Next project" className="container-page mt-24 md:mt-32">
-                    <Link to={`/work/${next.slug}`} className="case-next group">
+                    <Link to={`/work/${next.slug}`} className="case-next group" viewTransition={transition}>
                         <span className="t-meta text-ink-3">Next project</span>
                         <span className="case-next-title t-serif transition-colors group-hover:text-accent">
                             {next.title}

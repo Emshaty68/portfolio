@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { morph, useWorkTransition } from "../motion/viewTransition.ts";
 import { ArrowUpRight } from "lucide-react";
 import type { Project } from "../content/types.ts";
 import { categoryLabels, displayUrl, statusLabels } from "../lib/projects.ts";
@@ -24,9 +25,10 @@ export function ProjectPlate({ project, index, reverse = false, headingLevel = "
     const Heading = headingLevel;
     const ref = usePointerLight<HTMLElement>(".plate-media");
     const headingId = `project-${project.slug}`;
+    const transition = useWorkTransition();
     return (
         <article ref={ref} aria-labelledby={headingId} className="plate group" data-reverse={reverse || undefined}>
-            <figure className="plate-media">
+            <figure className="plate-media vt-morph" style={morph.cover(project.slug)}>
                 <img
                     src={project.cover.src}
                     alt=""
@@ -46,8 +48,8 @@ export function ProjectPlate({ project, index, reverse = false, headingLevel = "
                         {project.year && <> · {project.year}</>}
                     </span>
                 </p>
-                <Heading id={headingId} className="plate-title t-serif">
-                    <Link to={`/work/${project.slug}`} className="plate-link">
+                <Heading id={headingId} className="plate-title t-serif vt-morph" style={morph.title(project.slug)}>
+                    <Link to={`/work/${project.slug}`} className="plate-link" viewTransition={transition}>
                         {project.title}
                     </Link>
                 </Heading>

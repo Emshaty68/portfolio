@@ -276,6 +276,31 @@ html.theme-vt::view-transition-new(root) {
     z-index: 1;
 }
 
+/* W-04: the cover and title morph between a plate and its case study
+   (src/motion/viewTransition.ts). The theme switch turns the names off, so
+   its reveal stays one circle over the whole page. */
+html.theme-vt .vt-morph {
+    view-transition-name: none !important;
+}
+html:not(.theme-vt)::view-transition-group(*) {
+    animation-duration: 550ms;
+    animation-timing-function: var(--ease-out-quint);
+}
+/* The header holds still above the morph, as it does above the page. */
+.site-header {
+    view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+    z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
 /* ---------------------------------------------------------------------------
    3D island (src/three/). The poster holds the slot's size, so the scene's
    arrival never shifts layout; the canvas fades in over it after its first
@@ -677,6 +702,8 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
         z-index: 1;
     }
     .case-title {
+        width: fit-content;
+        max-width: 100%;
         margin-top: 0.75rem;
         margin-inline-start: -0.04em;
         font-size: clamp(4rem, 15vw, 13rem);

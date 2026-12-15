@@ -44,7 +44,7 @@ export function SiteHeader() {
 
     return (
         <header
-            className={`sticky top-0 z-40 border-b bg-bg transition-[border-color] duration-300 ${
+            className={`site-header vt-morph sticky top-0 z-40 border-b bg-bg transition-[border-color] duration-300 ${
                 scrolled || open ? "border-rule" : "border-transparent"
             }`}
         >
