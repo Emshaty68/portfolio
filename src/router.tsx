@@ -1,11 +1,12 @@
-import { createBrowserRouter, redirect } from "react-router";
+import { redirect, type RouteObject } from "react-router";
 import { Layout } from "./pages/Layout.tsx";
 import { HomePage } from "./pages/HomePage.tsx";
 import { ProjectsPage } from "./pages/ProjectsPage.tsx";
 import { ProjectPage } from "./pages/ProjectPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 
-export const router = createBrowserRouter([
+/** Shared by the browser router (main.tsx) and the build-time prerender (entry-server.tsx). */
+export const routes: RouteObject[] = [
     {
         path: "/",
         Component: Layout,
@@ -23,4 +24,4 @@ export const router = createBrowserRouter([
             { path: "*", Component: NotFoundPage },
         ],
     },
-]);
+];

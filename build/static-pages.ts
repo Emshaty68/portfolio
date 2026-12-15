@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import type { Plugin } from "vite";
+import { createServer, type Plugin, type ResolvedConfig } from "vite";
 import { personJsonLd, resolveMeta, staticRoutes, type ResolvedMeta } from "../src/lib/meta.ts";
 import { site } from "../src/content/site.ts";
 
@@ -30,26 +30,33 @@ export function applyMeta(html: string, m: ResolvedMeta): string {
 /**
  * Build-time SEO for the single-page app:
  *  - index.html gets the home page's tags, site name and JSON-LD from src/content
- *  - every known route (projects index, each project) gets its own HTML file
- *    with the right tags, so link previews work without JavaScript
+ *  - every known route (home, projects index, each project) gets its own HTML
+ *    file with the right tags and its content prerendered (src/entry-server.tsx),
+ *    so the page reads and previews without JavaScript; the client hydrates it
+ *  - spa.html, an empty shell for every other URL (404s, legacy redirects and
+ *    test pages), which the client renders from scratch
  *  - robots.txt, plus sitemap.xml when VITE_SITE_URL is set
  */
 export function staticPages(origin: string): Plugin {
     let outDir = "dist";
     let isBuild = false;
+    let resolved: ResolvedConfig;
     return {
         name: "static-pages",
         configResolved(config) {
+            resolved = config;
             outDir = path.resolve(config.root, config.build.outDir);
             isBuild = config.command === "build";
         },
         configurePreviewServer(server) {
-            // Serve /projects/masar from projects/masar/index.html, as static hosts like Vercel do.
+            // Serve /projects/masar from projects/masar/index.html, as static hosts like Vercel do,
+            // and any other path from spa.html.
             server.middlewares.use((req, _res, next) => {
-                const url = req.url?.split("?")[0] ?? "/";
-                if (url !== "/" && !path.extname(url) && existsSync(path.join(outDir, url, "index.html"))) {
-                    req.url = `${url.replace(/\/$/, "")}/index.html`;
-                }
+                const [url, query = ""] = (req.url ?? "/").split("?");
+                if (url === "/" || path.extname(url)) return next();
+                const page = path.join(outDir, url, "index.html");
+                // Prerendered route, or else the empty shell (vercel.json rewrites to it the same way).
+                req.url = (existsSync(page) ? `${url.replace(/\/$/, "")}/index.html` : "/spa.html") + (query ? `?${query}` : "");
                 next();
             });
         },
@@ -64,15 +71,18 @@ export function staticPages(origin: string): Plugin {
             if (!isBuild) return;
             const template = await readFile(path.join(outDir, "index.html"), "utf8");
             const routes = staticRoutes();
+            await writeFile(path.join(outDir, "spa.html"), template);
 
+            const markup = await prerender(resolved, routes.map((r) => r.path));
             for (const route of routes) {
-                if (route.path === "/") continue;
                 const file = path.join(outDir, route.path, "index.html");
                 await mkdir(path.dirname(file), { recursive: true });
+                let html = applyMeta(template, resolveMeta(route, origin));
                 // The Person JSON-LD belongs to the home page only.
-                const html = applyMeta(template, resolveMeta(route, origin)).replace(
-                    /\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/,
-                    "",
+                if (route.path !== "/") html = html.replace(/\s*<script type="application\/ld\+json">[\s\S]*?<\/script>/, "");
+                html = html.replace(
+                    '<div id="root"></div>',
+                    () => `<div id="root" data-path="${escapeAttr(route.path)}">${markup.get(route.path)}</div>`,
                 );
                 await writeFile(file, html);
             }
@@ -89,4 +99,32 @@ export function staticPages(origin: string): Plugin {
             await writeFile(path.join(outDir, "robots.txt"), robots.join("\n") + "\n");
         },
     };
+}
+
+/**
+ * Render each path with src/entry-server.tsx, loaded through a short-lived
+ * Vite server so it sees the same config, aliases and environment as the build.
+ */
+async function prerender(config: ResolvedConfig, paths: string[]): Promise<Map<string, string>> {
+    const server = await createServer({
+        configFile: config.configFile,
+        mode: config.mode,
+        logLevel: "error",
+        appType: "custom",
+        server: { middlewareMode: true, hmr: false, ws: false },
+    });
+    try {
+        const { render } = (await server.ssrLoadModule("/src/entry-server.tsx")) as {
+            render: (path: string) => Promise<string>;
+        };
+        const out = new Map<string, string>();
+        for (const p of paths) {
+            const html = await render(p);
+            if (!html.includes("<main")) throw new Error(`prerender: ${p} produced no <main>`);
+            out.set(p, html);
+        }
+        return out;
+    } finally {
+        await server.close();
+    }
 }
