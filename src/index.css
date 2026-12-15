@@ -512,3 +512,31 @@ html.theme-vt::view-transition-new(root) {
     }
 }
 
+@layer components {
+    /* 05 Contact: the address is the finale */
+    /* Sized to its column: the address (16.5em wide) stays on one line
+       wherever it fits, and breaks only where a column can't hold it. */
+    .contact-wrap {
+        container-type: inline-size;
+    }
+    .contact-email {
+        font-size: clamp(1.125rem, 5.9cqi, 4.75rem);
+        font-weight: 560;
+        font-stretch: var(--stretch-display);
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+    }
+    .contact-email a {
+        color: var(--color-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.14em;
+        transition: color var(--dur-fast);
+    }
+    .contact-email a:hover {
+        color: var(--color-accent);
+    }
+}
+
