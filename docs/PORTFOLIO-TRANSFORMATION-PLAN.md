@@ -163,7 +163,7 @@ It keeps A's precision (the layer motif, rules, metadata) and B's editorial typo
 
 ### 2.4 Colour system
 
-Colours are defined as semantic tokens with one value per theme. Exact values are confirmed in task AD-03 with contrast checks; the starting point is below.
+Colours are defined as semantic tokens with one value per theme. **Confirmed in AD-03 (15 Dec 2026):** the values below are final, live in `src/theme/tokens.css` (prepared, not yet wired) and pass `node scripts/check-contrast.mjs`. The full contrast table is in `docs/art-direction/README.md`.
 
 | Token | Dark ("after hours") | Light ("daylight") | Use |
 |---|---|---|---|
@@ -172,10 +172,13 @@ Colours are defined as semantic tokens with one value per theme. Exact values ar
 | `surface` | `#1C1F23` | `#FFFFFF` | Inputs, cards that need lift |
 | `ink` | `#ECEAE3` | `#16181B` | Primary text |
 | `ink-2` | `#A9A8A1` | `#4A4E55` | Secondary text |
-| `ink-3` | `#7D7C77` | `#6A6E75` | Metadata (≥ 4.5:1 on `bg` in both themes) |
-| `rule` | `#2A2D31` | `#D6D5CE` | Hairlines |
+| `ink-3` | `#83827D` | `#62666D` | Metadata (≥ 4.6:1 on `bg` and `bg-raised`; the starting values failed on `bg-raised`) |
+| `rule` | `#2A2D31` | `#D6D5CE` | Decorative hairlines only, never a control boundary |
+| `control` | `#6C6B67` | `#7F8287` | Input borders, switch track (≥ 3:1, added in AD-03) |
 | `accent` | `#E9B872`, tungsten | `#2A44C9`, cobalt (kept from the current site) | Links, focus, the key light |
 | `accent-ink` | `#F3CC93` | `#1E33A0` | Accent on hover or pressed |
+| `on-accent` | `#101113` | `#FFFFFF` | Text on accent fills (added in AD-03) |
+| `danger`, `success` | `#F2958A`, `#8FD1A8` | `#A3261C`, `#1D6B45` | Form states (dark values added in AD-03) |
 
 Rationale:
 
