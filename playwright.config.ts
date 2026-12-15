@@ -25,7 +25,7 @@ export default defineConfig({
     },
     projects: [
         { name: "desktop", use: { ...devices["Desktop Chrome"] } },
-        { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|home)\.spec/ },
+        { name: "mobile", use: { ...devices["Pixel 7"] }, testMatch: /(smoke|home|work)\.spec/ },
         {
             // A browser with WebGL switched off: the 3D chunk must never be requested.
             name: "no-webgl",

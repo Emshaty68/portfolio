@@ -468,8 +468,191 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     }
 }
 
+/* ---------------------------------------------------------------------------
+   02 Work: the light table (W-01). Each featured project is a plate: its
+   screenshot lit by the studio's key light where the pointer is (--light-x/y,
+   src/motion/usePointerLight.ts), beside its index and serif title. The rest
+   are a typographic index, deliberately the opposite density.
+   --------------------------------------------------------------------------- */
+@layer components {
+    .plate {
+        position: relative;
+        display: grid;
+        gap: 1.75rem;
+    }
+    .plate-media {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: 0;
+        padding: clamp(0.625rem, 1.6vw, 1.25rem);
+        border-radius: var(--radius-lg);
+        background: var(--color-bg-raised);
+        transition:
+            --light-x 700ms var(--ease-out-quint),
+            --light-y 700ms var(--ease-out-quint);
+    }
+    .plate-media img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-sm);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+            0 12px 32px -18px var(--shadow-color);
+    }
+    /* The key light's hot spot, shown while the pointer is on the plate. */
+    .plate-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+            circle at var(--light-x) var(--light-y),
+            color-mix(in srgb, var(--key-light-color) 55%, transparent),
+            transparent 60%
+        );
+        mix-blend-mode: soft-light;
+        opacity: 0;
+        transition: opacity var(--dur-base) var(--ease-out-quint);
+    }
+    .plate:hover .plate-media::after {
+        opacity: 1;
+    }
+    .plate-text {
+        display: grid;
+        gap: 1.25rem;
+        align-content: end;
+    }
+    .plate-title {
+        font-size: clamp(3rem, 6vw, 5.5rem);
+        line-height: 0.95;
+        width: fit-content;
+    }
+    /* The title's link covers the whole plate. */
+    .plate-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+    }
+    .plate-external {
+        position: relative;
+        z-index: 3;
+    }
+    .plate-facts {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: 0.375rem 1rem;
+    }
+    .plate-cue {
+        font-weight: 520;
+        color: var(--color-accent);
+    }
+    .plate-cue::after {
+        content: " \2192";
+        display: inline-block;
+        transition: translate var(--dur-base) var(--ease-out-quint);
+    }
+    .plate:hover .plate-cue::after {
+        translate: 0.3rem 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .plate-media img {
+            transition: scale 900ms var(--ease-out-quint);
+        }
+        .plate:hover .plate-media img {
+            scale: 1.012;
+        }
+    }
+    /* Phones: the screenshot runs edge to edge, a plate rather than a card. */
+    @media (max-width: 47.99rem) {
+        .plate-media {
+            margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
+            border-radius: 0;
+        }
+    }
+    /* Tablets: still stacked, with the text held to a readable measure. */
+    @media (min-width: 48rem) {
+        .plate-text {
+            max-width: 36rem;
+        }
+    }
+    /* Side by side once the text column can hold the layer strip's six
+       labels (22rem) next to a screenshot that still dominates. */
+    @media (min-width: 64rem) {
+        .plate {
+            grid-template-columns: minmax(0, 8fr) minmax(22rem, 4fr);
+            gap: clamp(2rem, 4vw, 4rem);
+            align-items: end;
+        }
+        .plate-text {
+            max-width: none;
+        }
+        .plate[data-reverse] {
+            grid-template-columns: minmax(22rem, 4fr) minmax(0, 8fr);
+        }
+        .plate[data-reverse] .plate-media {
+            order: 2;
+        }
+    }
+
+    .index-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        gap: 0.75rem 1rem;
+        padding-block: 1.5rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .index-row > :nth-child(n + 3) {
+        grid-column: 2;
+    }
+    .index-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    @media (min-width: 48rem) {
+        .index-row {
+            grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 4fr);
+            grid-template-rows: auto 1fr;
+            column-gap: 2rem;
+            align-items: baseline;
+            padding-block: 1.75rem;
+        }
+        .index-row > :nth-child(3) {
+            grid-column: 3;
+        }
+        .index-row > :nth-child(4) {
+            grid-column: 3;
+            grid-row: 2;
+            align-self: start;
+        }
+        .index-row > :nth-child(-n + 2) {
+            grid-row: span 2;
+        }
+    }
+    /* The live-site link gets its own column once there is room for the
+       longest address; it keeps that width even when a column is squeezed. */
+    @media (min-width: 64rem) {
+        .index-row {
+            grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 4fr) minmax(max-content, 2fr);
+            grid-template-rows: auto;
+        }
+        .index-row > :nth-child(4) {
+            grid-column: 4;
+            grid-row: 1;
+        }
+        .index-row > :nth-child(-n + 2) {
+            grid-row: auto;
+        }
+    }
+}
+
 /* 04 About: the portrait under the studio's key light. --light-x/y move with
-   the pointer (src/motion/usePortraitLight.ts); registered so they ease. */
+   the pointer (src/motion/usePointerLight.ts); registered so they ease. */
 @property --light-x {
     syntax: "<percentage>";
     inherits: true;

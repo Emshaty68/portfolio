@@ -1,7 +1,7 @@
 import { experience } from "../content/experience.ts";
 import { site } from "../content/site.ts";
 import { SectionHeading } from "../components/SectionHeading.tsx";
-import { usePortraitLight } from "../motion/usePortraitLight.ts";
+import { usePointerLight } from "../motion/usePointerLight.ts";
 
 const [first, ...rest] = site.name.split(" ");
 
@@ -12,7 +12,7 @@ const [first, ...rest] = site.name.split(" ");
  * on top of a plain image, and all of it is off under reduced motion.
  */
 export function About() {
-    const portraitRef = usePortraitLight<HTMLElement>();
+    const portraitRef = usePointerLight<HTMLElement>();
     return (
         <section id="about" aria-labelledby="about-title" className="section-pad container-page">
             <SectionHeading id="about-title" title={first} accent={rest.join(" ")} index="04 / 05" />

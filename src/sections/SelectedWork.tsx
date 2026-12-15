@@ -1,6 +1,6 @@
 import { SectionHeading } from "../components/SectionHeading.tsx";
-import { ProjectFeature } from "../components/ProjectFeature.tsx";
-import { ProjectRow } from "../components/ProjectRow.tsx";
+import { ProjectPlate } from "../components/ProjectPlate.tsx";
+import { ProjectIndexRow } from "../components/ProjectIndexRow.tsx";
 import { Action } from "../components/Action.tsx";
 import { useReveal } from "../motion/useReveal.ts";
 import { getFeaturedProjects, getOtherProjects, projects } from "../lib/projects.ts";
@@ -23,18 +23,18 @@ export function SelectedWork() {
                 </p>
             </SectionHeading>
 
-            <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-28">
+            <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-32">
                 {featured.map((p, i) => (
-                    <ProjectFeature key={p.slug} project={p} index={i} reverse={i % 2 === 1} priority={i === 0} />
+                    <ProjectPlate key={p.slug} project={p} index={i} reverse={i % 2 === 1} />
                 ))}
             </div>
 
             {shown.length > 0 && (
                 <div className="mt-20 md:mt-28">
-                    <h3 className="t-h3 mb-6">More projects</h3>
+                    <h3 className="t-label mb-4">More projects</h3>
                     <ul ref={moreRef} className="border-b border-rule">
-                        {shown.map((p) => (
-                            <ProjectRow key={p.slug} project={p} />
+                        {shown.map((p, i) => (
+                            <ProjectIndexRow key={p.slug} project={p} index={featured.length + i} />
                         ))}
                     </ul>
                 </div>

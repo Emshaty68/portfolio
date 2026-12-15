@@ -3,22 +3,11 @@ import type { Project } from "../content/types.ts";
 import { Action } from "./Action.tsx";
 import { GitHubIcon } from "./Icons.tsx";
 
-interface ProjectLinksProps {
-    project: Project;
-    /** Include a link to the project page. */
-    withCaseStudy?: boolean;
-}
-
-/** Case study, live site and source links. Only renders links that exist. */
-export function ProjectLinks({ project, withCaseStudy = false }: ProjectLinksProps) {
+/** Live site and source links. Only renders links that exist. */
+export function ProjectLinks({ project }: { project: Project }) {
     const { live, source } = project.links;
     return (
         <div className="flex flex-wrap items-center gap-3">
-            {withCaseStudy && (
-                <Action href={`/work/${project.slug}`} variant="primary" aria-label={`View project: ${project.title}`}>
-                    View project
-                </Action>
-            )}
             {live && (
                 <Action href={live} variant="secondary" aria-label={`Visit site: ${project.title}`}>
                     Visit site
