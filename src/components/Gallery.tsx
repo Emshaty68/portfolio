@@ -55,7 +55,7 @@ export function Gallery({ images }: { images: ProjectImage[] }) {
                         <button
                             type="button"
                             onClick={close}
-                            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-paper text-ink shadow"
+                            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg text-ink shadow"
                             aria-label="Close"
                             autoFocus
                         >

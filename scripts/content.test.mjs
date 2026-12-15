@@ -54,18 +54,21 @@ test("at least one project is featured", () => {
     assert.ok(projects.some((p) => p.featured));
 });
 
-// --- Site identity, résumé and build-time SEO --------------------------------
+// --- Site identity, brand and build-time SEO --------------------------------
 
 const { site } = await import("../src/content/site.ts");
-const { staticRoutes, resolveMeta } = await import("../src/lib/meta.ts");
+const { staticRoutes, resolveMeta, personJsonLd } = await import("../src/lib/meta.ts");
 const { applyMeta } = await import("../build/static-pages.ts");
 const { readFileSync, readdirSync, statSync } = await import("node:fs");
 
 test("site identity is filled in", () => {
-    for (const key of ["name", "title", "headline", "intro", "description"]) {
+    for (const key of ["brand", "name", "title", "intro", "description", "email"]) {
         assert.ok(site[key]?.trim(), `site.${key} is empty`);
     }
+    for (const part of ["before", "accent", "after"]) assert.ok(site.statement[part]?.trim(), `statement.${part} is empty`);
     assert.ok(site.description.includes(site.name), "description should name the site owner");
+    assert.ok(site.description.includes(site.brand), "description should name the brand");
+    assert.match(site.email, /^[^@\s]+@[^@\s]+\.[a-z]+$/);
     assert.ok(site.about.length > 0, "about copy is empty");
 });
 
@@ -85,14 +88,43 @@ test("the previous display name no longer appears in source or the HTML template
     }
 });
 
-test("résumé has at least one working target", () => {
-    const { pdf, viewUrl } = site.resume;
-    assert.ok(pdf || viewUrl, "set site.resume.pdf or site.resume.viewUrl");
-    if (pdf) {
-        assert.match(pdf, /^\/.+\.pdf$/, "resume.pdf must be a root-relative .pdf path");
-        assert.ok(existsSync(path.join(publicDir, pdf)), `résumé file missing: public${pdf}`);
+test("no résumé remains anywhere on the site", () => {
+    assert.ok(!("resume" in site), "site.resume should not exist");
+    const root = fileURLToPath(new URL("..", import.meta.url));
+    const files = ["index.html", "vercel.json", "README.md"];
+    const walk = (dir) => {
+        for (const name of readdirSync(dir)) {
+            const p = path.join(dir, name);
+            if (statSync(p).isDirectory()) walk(p);
+            else files.push(path.relative(root, p));
+        }
+    };
+    walk(path.join(root, "src"));
+    walk(publicDir);
+    for (const f of files) {
+        if (/\.(webp|png|jpe?g|woff2?|ico)$/.test(f)) {
+            assert.ok(!/resume|cv\b/i.test(f), `résumé file found: ${f}`);
+            continue;
+        }
+        const text = readFileSync(path.join(root, f), "utf8");
+        assert.ok(!/r[ée]sum[ée]|flowcv/i.test(text), `résumé reference in ${f}`);
     }
-    if (viewUrl) assert.match(viewUrl, /^https:\/\//);
+});
+
+test("brand, title and full name agree across meta, JSON-LD and the HTML template", () => {
+    const home = resolveMeta({ path: "/" }, "https://x.dev");
+    assert.equal(home.title, `${site.brand} · ${site.title}`);
+    const ld = personJsonLd("https://x.dev");
+    assert.equal(ld.name, site.name);
+    assert.equal(ld.alternateName, site.brand);
+    assert.equal(ld.jobTitle, site.title);
+    assert.equal(ld.email, `mailto:${site.email}`);
+    const template = readFileSync(fileURLToPath(new URL("../index.html", import.meta.url)), "utf8");
+    // The template never hard-codes a name: the build fills %SITE_NAME% with the brand.
+    assert.ok(template.includes("<title>%SITE_NAME%</title>"));
+    assert.ok(!template.includes(site.name) && !template.includes(site.brand), "index.html should take names from content");
+    const plugin = readFileSync(fileURLToPath(new URL("../build/static-pages.ts", import.meta.url)), "utf8");
+    assert.match(plugin, /replaceAll\("%SITE_NAME%", escapeAttr\(site\.brand\)\)/);
 });
 
 test("social links use https", () => {
@@ -101,11 +133,11 @@ test("social links use https", () => {
 
 test("every project gets a static route with its own title", () => {
     const paths = staticRoutes().map((r) => r.path);
-    assert.ok(paths.includes("/") && paths.includes("/projects"));
-    for (const p of projects) assert.ok(paths.includes(`/projects/${p.slug}`), `no route for ${p.slug}`);
-    const m = resolveMeta(staticRoutes().find((r) => r.path === `/projects/${projects[0].slug}`), "https://x.dev");
-    assert.equal(m.title, `${projects[0].title} | ${site.name}`);
-    assert.equal(m.url, `https://x.dev/projects/${projects[0].slug}`);
+    assert.ok(paths.includes("/") && paths.includes("/work"));
+    for (const p of projects) assert.ok(paths.includes(`/work/${p.slug}`), `no route for ${p.slug}`);
+    const m = resolveMeta(staticRoutes().find((r) => r.path === `/work/${projects[0].slug}`), "https://x.dev");
+    assert.equal(m.title, `${projects[0].title} | ${site.brand}`);
+    assert.equal(m.url, `https://x.dev/work/${projects[0].slug}`);
     assert.ok(m.image.startsWith("https://x.dev/"));
 });
 
@@ -117,4 +149,30 @@ test("applyMeta fills tags and escapes values", () => {
     assert.ok(out.includes('<meta name="description" content="d &amp; e" />'));
     assert.ok(out.includes('<meta property="og:title" content="A &quot;B&quot; &lt;C&gt;" />'));
     assert.ok(out.includes('<link rel="canonical" href="https://x.dev/" />'));
+});
+
+// --- Moved URLs --------------------------------------------------------------
+
+const { legacyRedirects, legacyDestination } = await import("../src/lib/redirects.ts");
+
+test("vercel.json redirects match the legacy redirect list and are permanent", () => {
+    const vercel = JSON.parse(readFileSync(fileURLToPath(new URL("../vercel.json", import.meta.url)), "utf8"));
+    assert.deepEqual(
+        vercel.redirects,
+        legacyRedirects.map((r) => ({ ...r, permanent: true })),
+    );
+});
+
+test("old project URLs map to /work", () => {
+    assert.equal(legacyDestination("/projects"), "/work");
+    assert.equal(legacyDestination("/projects/"), "/work");
+    assert.equal(legacyDestination("/projects/masar"), "/work/masar");
+    assert.equal(legacyDestination("/projects/masar/"), "/work/masar");
+    assert.equal(legacyDestination("/work/masar"), null);
+    assert.equal(legacyDestination("/projects/masar/extra"), null);
+    assert.equal(legacyDestination("/"), null);
+});
+
+test("no static route or sitemap entry uses an old URL", () => {
+    for (const { path: p } of staticRoutes()) assert.equal(legacyDestination(p), null, `${p} is a moved URL`);
 });

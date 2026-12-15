@@ -1,91 +1,108 @@
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { contactForm, site } from "../content/site.ts";
 import { SectionHeading } from "../components/SectionHeading.tsx";
-import { Action } from "../components/Action.tsx";
-import { socialIcons } from "../components/Icons.tsx";
 import { ContactForm } from "./ContactForm.tsx";
 
-function SocialList() {
+type CopyState = "idle" | "copied" | "failed";
+
+const copyMessages: Record<CopyState, string> = {
+    idle: "",
+    copied: "Email address copied",
+    failed: "Couldn't copy. Select the address to copy it.",
+};
+
+/** Copies the address and says so in a live region, so screen readers hear the result. */
+function CopyEmail({ email }: { email: string }) {
+    const [state, setState] = useState<CopyState>("idle");
+    const timer = useRef<number>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
+
+    const copy = async () => {
+        clearTimeout(timer.current);
+        try {
+            await navigator.clipboard.writeText(email);
+            setState("copied");
+        } catch {
+            setState("failed");
+        }
+        timer.current = window.setTimeout(() => setState("idle"), 2500);
+    };
+
     return (
-        <div className="flex flex-col gap-3">
-            <p className="t-label">Elsewhere</p>
-            <ul className="flex flex-col">
-                {site.social.map((s) => {
-                    const Icon = socialIcons[s.label];
-                    return (
-                        <li key={s.label} className="border-t border-rule last:border-b">
-                            <a
-                                href={s.href}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group flex items-center gap-3 py-4 transition-colors hover:text-accent"
-                            >
-                                {Icon && <Icon size={18} />}
-                                <span className="font-[550]">{s.label}</span>
-                                <span className="t-small text-ink-3">{s.handle}</span>
-                                <ArrowUpRight
-                                    size={16}
-                                    className="ml-auto text-ink-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                                    aria-hidden
-                                />
-                                <span className="sr-only"> (opens in a new tab)</span>
-                            </a>
-                        </li>
-                    );
-                })}
-            </ul>
-        </div>
+        <>
+            <button
+                type="button"
+                onClick={copy}
+                className="inline-flex h-11 items-center rounded-full border border-control px-5 t-small font-[550] text-ink transition-colors hover:border-ink"
+            >
+                {state === "copied" ? "Copied" : "Copy address"}
+            </button>
+            <p role="status" className={state === "failed" ? "t-small text-ink-2" : "sr-only"}>
+                {copyMessages[state]}
+            </p>
+        </>
     );
 }
 
+/** 05: the finale. The address is the dominant object, then availability and the other ways to reach me. */
 export function Contact() {
-    const linkedIn = site.social.find((s) => s.label === "LinkedIn");
-    const hasForm = contactForm.enabled;
-
     return (
-        <section id="contact" aria-labelledby="contact-title" className="container-page py-16 md:py-24">
-            <SectionHeading id="contact-title" title="Contact">
-                <p>Hiring, or have a product to build? Get in touch and I'll get back to you.</p>
+        <section id="contact" aria-labelledby="contact-title" className="section-pad container-page">
+            <SectionHeading id="contact-title" title="Let's" accent="talk" index="05 / 05">
+                <p>Hiring, or have a product to build? Email me and I'll get back to you.</p>
             </SectionHeading>
 
             <div className="mt-12 grid gap-12 md:mt-16 md:grid-cols-12 md:gap-8">
-                <div className="flex flex-col gap-10 md:col-span-5">
-                    {site.availability && (
-                        <p className="inline-flex w-fit items-center gap-2.5 rounded-full border border-rule bg-surface px-4 py-2 t-small">
-                            <span className="relative flex h-2 w-2" aria-hidden>
-                                <span className="absolute inset-0 animate-ping rounded-full bg-success/50 [animation-duration:2.4s]" />
-                                <span className="relative h-2 w-2 rounded-full bg-success" />
-                            </span>
-                            {site.availability}
+                <div className="flex flex-col gap-8 md:col-span-9 md:col-start-4">
+                    <div className="contact-wrap">
+                        <p className="contact-email">
+                            <a href={`mailto:${site.email}`}>{site.email}</a>
                         </p>
-                    )}
-
-                    {site.email && (
-                        <div className="flex flex-col gap-2">
-                            <p className="t-label">Email</p>
-                            <a
-                                href={`mailto:${site.email}`}
-                                className="link w-fit break-all text-[clamp(1.375rem,2.6vw,2rem)] font-[600] tracking-[-0.02em] [font-stretch:110%] hover:text-accent"
-                            >
-                                {site.email}
-                            </a>
-                        </div>
-                    )}
-
-                    <div className="flex flex-wrap gap-3">
-                        {site.email && <Action href={`mailto:${site.email}`}>Email me</Action>}
-                        {linkedIn && (
-                            <Action href={linkedIn.href} variant={site.email ? "secondary" : "primary"}>
-                                Message on LinkedIn
-                                <ArrowUpRight size={16} aria-hidden />
-                            </Action>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                        <CopyEmail email={site.email} />
+                        {site.availability && (
+                            <p className="t-meta inline-flex items-center gap-2.5 text-ink-2">
+                                <span className="h-[0.45rem] w-[0.45rem] rounded-full bg-success" aria-hidden />
+                                {site.availability}
+                            </p>
                         )}
                     </div>
 
-                    {hasForm && <SocialList />}
-                </div>
+                    <ul className="mt-6 grid gap-x-10 gap-y-4 sm:grid-cols-3" aria-label="Elsewhere">
+                        {site.social.map((s) => (
+                            <li key={s.label} className="border-t border-rule pt-4">
+                                <a
+                                    href={s.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex flex-col gap-1 transition-colors hover:text-accent"
+                                >
+                                    <span className="inline-flex items-center gap-1.5 font-[550]">
+                                        {s.label}
+                                        <ArrowUpRight
+                                            size={15}
+                                            className="text-ink-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                                            aria-hidden
+                                        />
+                                    </span>
+                                    <span className="t-meta text-ink-3">{s.handle}</span>
+                                    <span className="sr-only"> (opens in a new tab)</span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
 
-                <div className="md:col-span-6 md:col-start-7">{hasForm ? <ContactForm /> : <SocialList />}</div>
+                    {contactForm.enabled && (
+                        <div className="mt-10 max-w-[40rem] border-t border-rule pt-10">
+                            <h3 className="t-h3">Or send a message here</h3>
+                            <div className="mt-6">
+                                <ContactForm />
+                            </div>
+                        </div>
+                    )}
+                </div>
             </div>
         </section>
     );

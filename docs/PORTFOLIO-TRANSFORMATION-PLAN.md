@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** approved with changes on 15 December 2026 (§0). Phase 0 and Phase 1 are in progress. Phase 2 starts after you approve the Phase 1 art direction.
+**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations), 3 (Content and structure), 4 (Hero and How I build, 3D) and 5 (Work and case studies, except the new captures and the optional video loops) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -693,6 +693,25 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 
 ### Phase 2: Foundations
 
+> **Status (15 Dec 2026): done.** Every task below is implemented, tested and committed separately, except F-06 (deferred with the avatar). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | F-01 React 19 | `e9c069c` | React 19.3. No code changes needed. Initial JS rose from 92.5 to 115.9 KB gz. |
+> | F-02/F-03 Theme and tokens | `7a16c96`, `a7cae4d` | Dark default plus light, the "Lights" switch, no flash, contrast and hard-coded-colour guards in `npm test`. |
+> | F-04 Motion | `caff9f7` | GSAP loads after first paint (30.8 KB gz). The hero heading is now the LCP element. CLS while scrolling is 0.008. |
+> | F-05/F-07 3D island and CSP | `16c439e` | `src/three/`, tiers, posters, context-loss fallback. 3D chunk 244 KB gz (budget 260). 0 CSP violations. |
+> | Q-01 CI | `6f0dab9` | `.github/workflows/ci.yml`: budgets, Playwright (60 tests) and Lighthouse CI. |
+> | F-08 Prerender | `7249da8` | Every static route is in its HTML and hydrates in place. Pages read without JavaScript. |
+>
+> **Where the build departed from this plan, and why:**
+> - **One canvas per 3D slot, not a shared `View.Port` canvas (F-05).** With the avatar deferred, the Stack is the only 3D surface. drei's `View` would also put 3D code in the initial bundle. Revisit if a second scene is added.
+> - **3D text is drawn to a canvas texture, not with troika (F-05/F-07).** This saves about 40 KB gz and a font fetch. It also removes both Phase 1 CSP failures (the blob worker and the CDN glyph fallback) instead of working around them.
+> - **ScrollTrigger is not loaded yet (F-04).** Reveals use IntersectionObserver. ScrollTrigger (+17 KB gz) will load with the Phase 4 scene that scrubs, which keeps the motion chunk at 31 KB instead of 48.
+> - **Monaspace is served as "Emshaty Mono" (F-03).** This is a subset renamed as the OFL's Reserved Font Name requires. Fontsource's full file would have put the added fonts at 85.6 KB, over the 70 KB budget; they are now 64.5 KB.
+> - **Unknown URLs are served `spa.html` (F-08).** This is an empty shell, so 404s don't briefly show the prerendered home page. `vercel.json` rewrites to it; the CSP is unchanged.
+> - **A QA build (`npm run build:qa`) adds test-only routes (`/__qa/three`) and a `?tier=` override.** Headless browsers render WebGL in software and would otherwise always get tier 0. Production builds contain neither.
+
 **F-01: Upgrade to React 19**
 - **Objective:** unlock R3F 9 and drei 10.
 - **Scope:**
@@ -806,6 +825,27 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 
 ### Phase 3: Content and structure
 
+> **Status (15 Dec 2026): done.** Each task is committed separately and covered by tests (`scripts/content.test.mjs`, `e2e/home.spec.ts`, `e2e/smoke.spec.ts`). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | C-02 Brand and copy | `97f92bc` | Emshaty brand, verified copy (backend, database and auth work on Masar and Learn2UX from your answers), résumé removed everywhere. OG image and favicons rendered from the tokens by `npm run brand`. |
+> | C-01 `/work` routes | `d3a38b5` | `/projects*` answers 308 to `/work*` (query kept) on Vercel, in preview and in the router; one list in `src/lib/redirects.ts`, kept equal to `vercel.json` by a test. |
+> | C-03 Hero | `e53b110` | Prototype composition. Wordmark fitted with container units, no overflow from 360 to 2560 px, still the LCP element on desktop and phone. Posters re-rendered with six layers. |
+> | C-04 How I build | `2bc4ad8` | Sticky Stack beside six layer rows; numbered section headings with a serif accent. |
+> | C-05 About | `2df7f41` | Full name, bio, timeline; portrait under the theme's key light, pointer hot spot, scroll drift; all off under reduced motion. |
+> | C-06 Contact | `0bb638c` | The address as the finale, one Tab from the heading; copy button announced in a live region. |
+> | C-07 Header | `aa96278` | `aria-current` follows the section being read; Escape returns focus to the menu button. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s (the wordmark), CLS 0.001; `/work/masar` Performance 100, LCP 1.1 s, CLS 0.022 (the known W-03 shift). Initial JS 115.6 KB gz.
+>
+> **Where the build departed from this plan, and why:**
+> - **On phones the Stack sits small, beside the wordmark, not behind the type at 35% (C-03).** At the planned size the poster covered more area than the wordmark and became the LCP element (2.4 s instead of 1.0 s in Lighthouse). A test now fails if it does again. Revisit with the live scene in H-01, which can draw behind the type without being an LCP candidate.
+> - **The hero order follows the approved prototype (C-03):** statement and actions first, the wordmark anchoring the bottom of the screen, rather than wordmark first as in §3.3.
+> - **The posters were re-rendered from the Phase 1 prototype scene (C-03).** They needed the new Auth layer. H-03 still renders them from the production Stack scene, by script.
+> - **The Stage chunk is now in production builds, unused (C-03).** The hero's `ThreeSlot` refers to it; with `scene={null}` it is never requested. The QA test scene stays out of production, enforced by `npm run budgets`.
+> - **The active layer row in How I build is left to H-02**, which lights the matching slab at the same time.
+
 **C-01: Routes `/work` and redirects**
 - **Objective:** the new IA without broken links.
 - **Scope:**
@@ -886,6 +926,30 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 
 ### Phase 4: Hero and How I build (3D)
 
+> **Status (15 Dec 2026): done, except two acceptance checks that need real hardware (below).** Each task is committed separately and covered by tests (`scripts/three.test.mjs`, `e2e/three.spec.ts`, `e2e/home.spec.ts`). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | H-01 Stack scene | `efa485b` | One canvas fixed behind the home page draws the Stack into the anchor on screen: assembled in the hero, hidden over Work, separating as How I build arrives. Six slabs labelled from `capabilities.ts`, theme materials and lights from the tokens, a key light that follows the mouse. Loads after load and idle at tier ≥ 1; posters stay for tier 0, before the first frame, and on a lost context. |
+> | H-02 Explode and active layer | `ccf2688` | The explode is a function of the How I build anchor's position (0 as it enters, 1 once pinned), so it is reversible and right at any scroll speed or after a resize. The row being read is marked and its slab slides out with its edge lit. Reduced motion shows the exploded state with no scroll motion. No long tasks while wheel-scrolling through the section and back (tiers 3 and 2, headless). |
+> | H-03 Posters, OG image | `e8d111b` | `npm run posters` renders the posters from the production scene in their anchors' boxes; How I build has its own exploded poster. 23–47 KB each (budget 60). Tier 0 matches the live frame (extent within 1–2 px). The OG image shows the Stack. |
+> | QA overrides | `45943ee` | The `?tier` override was in production builds (inert); it and the new `?dpr` override are now compiled out, and `npm run budgets` fails if either returns. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s (the wordmark), TBT 30 ms, CLS 0.001; `/work/masar` Performance 100, LCP 1.1 s, CLS 0.022. Lighthouse's headless Chrome renders WebGL in software, so it gets tier 0 and these show the poster path. Initial JS 116.2 KB gz; 3D 248.7 KB gz (Stage and StackScene chunks; limit 260).
+>
+> **Not verified here, needing real hardware or a deployment:**
+> - **GPU frame time (≤ 1.5 ms on a mid desktop) and 60 fps on a 2021 mid-range phone (H-01).** This container has no GPU; WebGL runs in SwiftShader. Check with the Performance panel on real devices before release.
+> - **The OG image in a link-preview tool (H-03).** It needs a public URL.
+> - **One headless-only artefact:** in SwiftShader, an opaque sticky header makes the compositor drop the canvas's bottom 73 px (the header's height, flipped). It disappears when the header is not fully opaque, so it is a software-compositing issue, but confirm on a real GPU that the Stack is never cut at the bottom of the screen.
+>
+> **Where the build departed from this plan, and why:**
+> - **No ScrollTrigger (H-02).** The explode reads the anchor's position each frame with plain scroll maths, which is all it needs; the motion chunk stays at 31 KB instead of 48.
+> - **One fixed canvas with two anchors, not one scene per slot (H-01).** The Stack is one object that travels from the hero to How I build, and the page holds one WebGL context.
+> - **Canvas-texture labels, not SDF text (H-01).** As in F-05: no troika, no workers or font fetches for the CSP to allow.
+> - **The environment is three light panels baked with `PMREMGenerator`, and the contact shadow a drawn texture (H-01)**, instead of drei's `Environment` and `ContactShadows`, which would bring HDR loaders and a second render pass.
+> - **The lights turn with the object (H-03).** The prototype orbited its camera; the production scene turns the object, so the lights sit in the posed group to light the front faces as approved. Rendering the posters is what showed the difference.
+> - **On phones the Stack still sits beside the wordmark, not behind the type (C-03 note).** Drawing behind the type is possible now, but it would cover the wordmark the LCP test protects; left as is.
+
 **H-01: Stack scene**
 - **Objective:** the hero object.
 - **Scope:**
@@ -925,6 +989,26 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Tech:** three, Playwright.
 
 ### Phase 5: Work and case studies
+
+> **Status (15 Dec 2026): done, except the new 2× captures (blocked) and W-02 (optional, not started).** Each task is committed separately and covered by tests (`e2e/work.spec.ts`, `e2e/case-study.spec.ts`, `e2e/transition.spec.ts`; axe now runs on all five case studies in both themes). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | W-01 Light-table plates | `0b3e2bc` | Featured projects are plates: the screenshot on a raised plate, a serif title, index and type line, facts, layer strip, live site. The whole plate opens the case study; the live-site link stays its own target. The key light follows the pointer across the screenshot. The rest form a type-only index. `/work` shows every project as a plate. Images lazy with explicit sizes; CLS while scrolling `/` and `/work` under 0.01. |
+> | W-03 Case-study layout | `d1f0dbd` | The approved prototype's spread: serif title at display size, summary at 30ch, cover across the measure, facts in a sticky column beside the text, em-dash lists, the next project in the serif. Only sections with content render. The case-study CLS (baseline note 4) falls from 0.022 to 0.001. |
+> | W-04 Cover View Transition | `764238a` | Cover and title morph from plate to case study and back (Back replays it in reverse); the header stays on top. Back and Forward now restore the page's scroll position, so the cover returns to its plate. Off under reduced motion and Save-Data, and during the theme switch's reveal. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s, CLS 0.001; `/work/masar` Performance 100, Accessibility 100, LCP 1.2 s, CLS 0.001. Initial JS 115.9 KB gz.
+>
+> **Not done or not verified here:**
+> - **New 2× captures (W-01 dependency).** learn2ux.com, ksadonatella.tech, amenstories.com and www.antje-k.art reset the connection during the TLS handshake from this environment, although they are on its allowlist (masar.work loads). The plates use the existing ~1× screenshots, and the Donatella cover still shows an "Activate Windows" watermark. Capture from a machine that can reach the sites, or supply the images.
+> - **W-02 video loops** are optional and were not started; they need the same access to the live sites.
+> - **W-04 in Safari and Firefox 144+.** Only Chromium is available here; the tests run in Chromium. Browsers without View Transitions change pages instantly by design.
+>
+> **Where the build departed from this plan, and why:**
+> - **Plates sit side by side only from 64rem (W-01).** At 48rem the text column could not hold the layer strip's six labels; tablets get the stacked phone layout with a wider measure.
+> - **The layer strip folds into rows of three under 26rem (W-03).** Its labels collided on phones, on plates and case studies alike.
+> - **Per-project transition names (W-04)** (`cover-<slug>`, `title-<slug>`) rather than one name moved to the clicked plate, so Back works without tracking which plate was opened.
 
 **W-01: Light-table project plates**
 - **Objective:** projects as the strongest section.
