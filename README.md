@@ -20,11 +20,11 @@ Requires Node 22.18 or newer (`npm test` relies on Node's built-in TypeScript ty
 2. Add an entry to `src/content/projects.ts`. The `Project` type in `src/content/types.ts` documents every field; most are optional.
 3. Run `npm test`.
 
-That one entry produces the home page presentation, the row on `/work`, the case study at `/work/<slug>` (with its own static HTML, title and link preview), the "Used in" links in the capabilities section, the sitemap entry and the "Next project" link.
+That one entry produces the home page presentation, the row on `/work`, the case study at `/work/<slug>` (with its own static HTML, title and link preview), the "Used in" links in How I build, the sitemap entry and the "Next project" link.
 
 - Order in the array is display order.
 - `featured: true` gives a project the large presentation on the home page. Leave it off for the compact list.
-- `layers` says which parts of the application you worked on (`interface`, `state`, `api`, `data`, `auth`, `delivery`). It drives the layer strip on the project and connects it to the capabilities section.
+- `layers` says which parts of the application you worked on (`interface`, `state`, `api`, `data`, `auth`, `delivery`). It drives the layer strip on the project and connects it to the How I build section.
 - `sections` holds optional case-study blocks (Problem, Architecture, Backend, Authentication, Deployment…). Add only what the project has.
 - `contributions` lists what you personally did; it renders as "What I did".
 - `status` is `live`, `in-progress` or `archived`. `links.live` and `links.source` are both optional.

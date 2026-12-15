@@ -397,3 +397,42 @@ html.theme-vt::view-transition-new(root) {
     }
 }
 
+/* ---------------------------------------------------------------------------
+   Home: sections
+   --------------------------------------------------------------------------- */
+@layer components {
+    .section-pad {
+        padding-block: calc(var(--space-section) * 0.5);
+    }
+    .section-accent {
+        font-size: 1.12em;
+        line-height: 0.9;
+        letter-spacing: 0;
+    }
+
+    /* 03 How I build: the Stack pinned beside the layer rows */
+    .how-stack {
+        aspect-ratio: 1078 / 860;
+        width: min(70%, 20rem);
+    }
+    .how-row {
+        display: grid;
+        grid-template-columns: 3rem 1fr;
+        gap: 1rem;
+        padding-block: 1.75rem 2.5rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .how-row:last-child {
+        border-bottom: 1px solid var(--color-rule);
+    }
+    @media (min-width: 48rem) {
+        .how-stack {
+            width: 100%;
+        }
+        .how-row {
+            grid-template-columns: 4rem 1fr;
+            padding-block: 2rem 3.5rem;
+        }
+    }
+}
+

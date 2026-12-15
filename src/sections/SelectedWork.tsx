@@ -15,8 +15,8 @@ export function SelectedWork() {
     const moreRef = useReveal<HTMLUListElement>();
 
     return (
-        <section id="work" aria-labelledby="work-title" className="container-page py-16 md:py-24">
-            <SectionHeading id="work-title" title="Selected work">
+        <section id="work" aria-labelledby="work-title" className="section-pad container-page">
+            <SectionHeading id="work-title" title="Selected" accent="work" index="02 / 05">
                 <p>
                     Products built for clients and startups and running in production. Each one lists my role, the
                     parts of the application I worked on and the stack.
@@ -43,7 +43,7 @@ export function SelectedWork() {
             {projects.length > featured.length + shown.length || shown.length > 0 ? (
                 <div className="mt-10">
                     <Action href="/work" variant="secondary">
-                        All projects ({projects.length})
+                        All work ({projects.length})
                     </Action>
                 </div>
             ) : null}

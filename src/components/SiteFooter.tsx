@@ -11,7 +11,7 @@ export function SiteFooter() {
                 <ul className="flex flex-wrap gap-x-6 gap-y-2">
                     <li>
                         <Link to="/work" className="hover:text-ink">
-                            All projects
+                            All work
                         </Link>
                     </li>
                     {site.social.map((s) => (

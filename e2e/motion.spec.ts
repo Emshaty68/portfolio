@@ -45,13 +45,13 @@ test("reveals wait below the fold, play on scroll, and leave plain text and no l
     });
     await page.goto("/");
     await page.waitForResponse((r) => /SplitText/.test(r.url()));
-    await expect.poll(() => opacity(page, "#capabilities-title")).toBe("0");
+    await expect.poll(() => opacity(page, "#how-title")).toBe("0");
     for (let y = 0; y < 10000; y += 400) {
         await page.mouse.wheel(0, 400);
         await page.waitForTimeout(80);
     }
-    await expect.poll(() => opacity(page, "#capabilities-title")).toBe("1");
-    const heading = page.locator("#capabilities-title");
+    await expect.poll(() => opacity(page, "#how-title")).toBe("1");
+    const heading = page.locator("#how-title");
     await expect(heading.locator("div, span")).toHaveCount(0);
     await expect(heading).not.toHaveAttribute("aria-label", /.*/);
     await expect
