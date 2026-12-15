@@ -12,6 +12,8 @@ export interface Poster {
     light: string;
     width: number;
     height: number;
+    /** A taller rendering for narrow screens, shown instead of the default below 48rem. */
+    tall?: Omit<Poster, "tall">;
 }
 
 interface ThreeSlotProps {
@@ -52,19 +54,24 @@ export function ThreeSlot({ scene, poster, className = "", anchor }: ThreeSlotPr
             {/* One poster per theme; CSS shows the one for the current theme, and a lazy image that is
                 not displayed is never fetched, so the page loads only the poster it shows, even
                 before hydration. */}
-            {(["dark", "light"] as const).map((t) => (
-                <img
-                    key={t}
-                    className="three-slot-poster"
-                    data-poster-theme={t}
-                    src={poster[t]}
-                    width={poster.width}
-                    height={poster.height}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                />
-            ))}
+            {([undefined, "tall"] as const).flatMap((variant) => {
+                const p = variant ? poster.tall : poster;
+                if (!p) return [];
+                return (["dark", "light"] as const).map((t) => (
+                    <img
+                        key={`${variant ?? "default"}-${t}`}
+                        className="three-slot-poster"
+                        data-poster-theme={t}
+                        data-poster-variant={variant}
+                        src={p[t]}
+                        width={p.width}
+                        height={p.height}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                    />
+                ));
+            })}
             {scene !== null && load && tier > 0 && (
                 <StageBoundary onError={failed}>
                     <Suspense fallback={null}>
