@@ -77,7 +77,8 @@ const listeners = new Set<() => void>();
  * Production builds drop this branch.
  */
 function forcedTier(): Tier | undefined {
-    if (!import.meta.env?.VITE_QA_ROUTES) return undefined;
+    // No optional chaining: Vite replaces only the plain `import.meta.env.X` form, which lets production builds drop this.
+    if (!import.meta.env.VITE_QA_ROUTES) return undefined;
     const t = Number(new URLSearchParams(location.search).get("tier"));
     return t === 0 || t === 1 || t === 2 || t === 3 ? t : undefined;
 }

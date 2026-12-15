@@ -42,7 +42,9 @@ const fonts = prod.filter((f) => /\/(instrument-serif-latin|emshaty-mono-latin)-
 check("Added fonts (woff2)", fonts.reduce((s, f) => s + kb(readFileSync(f).length), 0), limits.fonts, "KB");
 
 // The production build ships the 3D chunk (the hero's ThreeSlot refers to it) but never the QA-only test scene or routes.
-const qaOnly = prod.filter((f) => /\/TestScene-[^/]+\.js$/.test(f) || (f.endsWith(".js") && readFileSync(f, "utf8").includes("__qa")));
+// The QA-only URL overrides (?tier, ?dpr) count too: they must be compiled out, not merely switched off.
+const qaMarkers = /__qa|get\("(?:tier|dpr)"\)/;
+const qaOnly = prod.filter((f) => /\/TestScene-[^/]+\.js$/.test(f) || (f.endsWith(".js") && qaMarkers.test(readFileSync(f, "utf8"))));
 check("QA-only code in production", qaOnly.length, 0, "files");
 
 // The 3D code a visitor downloads: the Stage chunk (three.js, fiber) and the Stack scene it loads.
