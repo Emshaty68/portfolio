@@ -44,17 +44,17 @@
 
     /* 3D: the Stack's single material and its light, read by the scene.
        Values are numbers or hex so JS can parse them from getComputedStyle. */
-    --stack-color: #2C2F34;
+    --stack-color: #3B4047;
     --stack-roughness: 0.34;
-    --stack-metalness: 0.55;
+    --stack-metalness: 0.3;
     --stack-edge: #E9B872; /* emissive chamfer line */
     --stack-edge-intensity: 1.6;
     --stack-label: #ECEAE3;
     --key-light-color: #FFDDB0;
     --key-light-intensity: 5.5;
-    --fill-light-intensity: 0.25;
+    --fill-light-intensity: 0.55;
     --fill-light-color: #CFD8FF; /* cool bounce from the window side */
-    --env-intensity: 0.6;
+    --env-intensity: 1.05;
     --shadow-opacity: 0.55;
 }
 

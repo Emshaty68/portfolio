@@ -91,18 +91,25 @@ test.describe("desktop and wider", () => {
     });
 });
 
-test("on a phone the hero wordmark, not the Stack, is the LCP element", async ({ page }, info) => {
+test("on a phone the hero's largest paint (wordmark or Stack poster) lands within the 2.5 s budget", async ({ page }, info) => {
     test.skip(info.project.name !== "mobile", "phone layout");
     await page.addInitScript(() => {
         new PerformanceObserver((list) => {
             const entry = list.getEntries().at(-1) as PerformanceEntry & { element?: Element };
-            (window as unknown as { __lcp: string }).__lcp = entry.element?.className ?? "";
+            (window as unknown as { __lcp: { el: string; t: number } }).__lcp = {
+                el: entry.element?.className ?? "",
+                t: entry.startTime,
+            };
         }).observe({ type: "largest-contentful-paint", buffered: true });
     });
     await page.goto("/", { waitUntil: "networkidle" });
     await expect(page.locator(".hero-stack .three-slot-poster:visible")).toBeVisible();
     await page.waitForTimeout(500);
-    expect(await page.evaluate(() => (window as unknown as { __lcp: string }).__lcp)).toContain("hero-wordmark");
+    const lcp = await page.evaluate(() => (window as unknown as { __lcp: { el: string; t: number } }).__lcp);
+    // The Stack is large on phones (it was a small, off-centre thumbnail), so its poster may be
+    // the largest paint; what matters is that it arrives with the first screen.
+    expect(lcp.el).toMatch(/hero-wordmark|three-slot-poster/);
+    expect(lcp.t).toBeLessThan(2500);
 });
 
 test("Escape closes the mobile menu and returns focus to its button", async ({ page }, info) => {

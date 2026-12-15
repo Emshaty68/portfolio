@@ -392,9 +392,9 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
        wordmark remains the LCP element (e2e/home.spec.ts checks it). */
     .hero-stack {
         aspect-ratio: 1078 / 860;
-        width: min(45%, 11rem);
-        align-self: flex-end;
-        margin-top: auto;
+        width: min(80%, 17.5rem);
+        align-self: center;
+        margin-top: 0.5rem;
     }
     .hero-title {
         display: grid;
@@ -458,7 +458,8 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     /* 03 How I build: the Stack pinned beside the layer rows */
     .how-stack {
         aspect-ratio: 1078 / 860;
-        width: min(70%, 20rem);
+        width: min(100%, 24rem);
+        margin-inline: auto;
     }
     .how-row {
         display: grid;
@@ -485,6 +486,8 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     @media (min-width: 48rem) {
         .how-stack {
             width: 100%;
+            max-width: none;
+            margin-inline: 0;
         }
         .how-row {
             grid-template-columns: 4rem 1fr;
