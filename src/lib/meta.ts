@@ -26,7 +26,7 @@ export interface ResolvedMeta {
 export function resolveMeta({ title, description, path, image }: PageMeta, origin = site.url): ResolvedMeta {
     const img = image ?? "/og-image.png";
     return {
-        title: title ? `${title} | ${site.name}` : `${site.name}, ${site.title.toLowerCase()}`,
+        title: title ? `${title} | ${site.brand}` : `${site.brand} · ${site.title}`,
         description: description ?? site.description,
         url: `${origin}${path}`,
         image: /^https?:\/\//.test(img) ? img : `${origin}${img}`,
@@ -60,7 +60,9 @@ export function personJsonLd(origin = site.url) {
         "@context": "https://schema.org",
         "@type": "Person",
         name: site.name,
-        jobTitle: site.title.charAt(0).toUpperCase() + site.title.slice(1),
+        alternateName: site.brand,
+        jobTitle: site.title,
+        email: `mailto:${site.email}`,
         description: site.description,
         url: `${origin}/`,
         image: `${origin}/images/portrait.webp`,

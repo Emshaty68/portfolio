@@ -63,7 +63,7 @@ export function staticPages(origin: string): Plugin {
         transformIndexHtml(html) {
             const jsonLd = JSON.stringify(personJsonLd(origin)).replace(/</g, "\\u003c");
             return applyMeta(html, resolveMeta({ path: "/" }, origin))
-                .replaceAll("%SITE_NAME%", escapeAttr(site.name))
+                .replaceAll("%SITE_NAME%", escapeAttr(site.brand))
                 .replace("%JSON_LD%", jsonLd);
         },
         async closeBundle() {

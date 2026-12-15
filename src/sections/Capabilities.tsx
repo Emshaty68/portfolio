@@ -18,7 +18,7 @@ function LayerMarker({ index, total }: { index: number; total: number }) {
 export function Capabilities() {
     const listRef = useReveal<HTMLOListElement>();
     return (
-        <section id="capabilities" aria-labelledby="capabilities-title" className="container-page py-16 md:py-24">
+        <section id="how" aria-labelledby="capabilities-title" className="container-page py-16 md:py-24">
             <SectionHeading id="capabilities-title" title="Capabilities">
                 <p>
                     The parts of a web application I work on, from the screen people use down to how it reaches
@@ -40,7 +40,7 @@ export function Capabilities() {
                             </div>
                             <div className="flex flex-col gap-3 pl-10 md:col-span-5 md:pl-0">
                                 <p className="text-ink-2">{c.summary}</p>
-                                <p className="t-small text-ink">{c.tools.join(", ")}</p>
+                                {c.tools.length > 0 && <p className="t-small text-ink">{c.tools.join(", ")}</p>}
                             </div>
                             {used.length > 0 && (
                                 <div className="pl-10 t-small md:col-span-3 md:pl-0">

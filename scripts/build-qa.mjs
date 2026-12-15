@@ -10,7 +10,6 @@ Object.assign(process.env, {
     VITE_EMAIL_SERVICE_ID: "qa_service",
     VITE_EMAIL_TEMPLATE_ID: "qa_template",
     VITE_EMAIL_USER_ID: "qa_public_key",
-    VITE_RECIPIENT_EMAIL: "qa@example.test",
 });
 
 await build({ mode: "qa", logLevel: "warn", build: { outDir: "dist-qa", emptyOutDir: true } });

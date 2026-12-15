@@ -1,6 +1,6 @@
 # Portfolio
 
-Personal site of Mohamed Elemshaty, full stack web developer. React 18, TypeScript, React Router 7, Tailwind CSS 4 and Vite 6.
+Personal site of Mohamed Elemshaty (Emshaty), fullstack engineer. React 19, TypeScript, React Router 7, Tailwind CSS 4 and Vite 6.
 
 ## Commands
 
@@ -9,7 +9,7 @@ npm install
 npm run dev        # local dev server
 npm run build      # typecheck + production build into dist/
 npm run preview    # serve the production build
-npm test           # validate content (slugs, images, links, résumé, SEO routes)
+npm test           # validate content (slugs, images, links, brand, SEO routes)
 ```
 
 Requires Node 22.18 or newer (`npm test` relies on Node's built-in TypeScript type stripping).
@@ -33,15 +33,11 @@ That one entry produces the home page presentation, the row on `/projects`, the 
 
 | What | Where |
 | --- | --- |
-| Name, title, hero copy, about copy, availability, social links, résumé | `src/content/site.ts` |
+| Brand, full name, title, hero statement, about copy, email, availability, social links | `src/content/site.ts` |
 | Work history | `src/content/experience.ts` |
 | Capabilities by layer | `src/content/capabilities.ts` |
 
-The name in `site.ts` is used everywhere: header, hero, about, footer, page titles, Open Graph tags and structured data. `public/og-image.png` is a static image and has to be re-exported if the name or title changes.
-
-### Résumé
-
-Put the PDF in `public/resume/` and set `site.resume.pdf`, e.g. `"/resume/mohamed-elemshaty-resume.pdf"`. The résumé section then offers "Download PDF" and "Open PDF", plus the online version if `site.resume.viewUrl` is set. `npm test` fails if the configured file is missing.
+`site.brand` (Emshaty) is the header wordmark, the hero, the page titles and the Open Graph site name. `site.name` (the full name) appears in About and in the structured data, where the brand is its `alternateName`. `public/og-image.png` is a static image and has to be re-exported if the name or title changes.
 
 ## Environment variables
 
@@ -50,7 +46,6 @@ Copy `.env.example` to `.env.local`. All values are public, browser-side setting
 | Variable | Purpose |
 | --- | --- |
 | `VITE_SITE_URL` | Public origin, used for canonical and Open Graph URLs and the sitemap. Set it in production: link previews need absolute image URLs |
-| `VITE_RECIPIENT_EMAIL` | Email address shown in the contact section |
 | `VITE_EMAIL_USER_ID`, `VITE_EMAIL_SERVICE_ID`, `VITE_EMAIL_TEMPLATE_ID` | EmailJS settings. The contact form appears only when all three are set |
 
 The EmailJS template receives `name`, `email` and `message`. In the EmailJS dashboard, restrict the allowed origins to your domain.

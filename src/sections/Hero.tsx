@@ -4,29 +4,23 @@ import { capabilities, layerLabels } from "../content/capabilities.ts";
 import { Action } from "../components/Action.tsx";
 
 export function Hero() {
-    const [first, ...rest] = site.name.split(" ");
     return (
         <section aria-labelledby="hero-title" className="container-page pb-20 pt-14 md:pb-28 md:pt-24">
             <p className="enter-fade t-h3 font-[500] text-ink-2" style={{ animationDelay: "0.05s" }}>
-                {site.title.charAt(0).toUpperCase() + site.title.slice(1)}
+                {site.title}
             </p>
 
             <h1 id="hero-title" className="t-display mt-5 md:mt-7">
                 <span className="enter-rise block" style={{ animationDelay: "0.1s" }}>
-                    {first}
+                    {site.brand}
                 </span>
-                {rest.length > 0 && (
-                    <span className="enter-rise block" style={{ animationDelay: "0.2s" }}>
-                        {rest.join(" ")}
-                    </span>
-                )}
             </h1>
 
             {/* The layers of a web application, drawn as one continuous line. */}
             <nav aria-label="Capabilities by layer" className="mt-12 md:mt-16">
                 <div className="relative">
                     <div className="enter-draw h-px bg-ink" style={{ animationDelay: "0.45s" }} />
-                    <ol className="grid grid-cols-5">
+                    <ol className="grid grid-cols-6">
                         {capabilities.map((c, i) => (
                             <li
                                 key={c.layer}
@@ -35,7 +29,7 @@ export function Hero() {
                             >
                                 <span className="absolute left-0 top-[-4px] h-[9px] w-px bg-ink" aria-hidden />
                                 <Link
-                                    to="/#capabilities"
+                                    to="/#how"
                                     className="t-small text-ink-2 transition-colors hover:text-accent"
                                 >
                                     {layerLabels[c.layer]}
@@ -48,19 +42,23 @@ export function Hero() {
 
             <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:gap-8">
                 <div className="enter-fade flex flex-col gap-5 md:col-span-7" style={{ animationDelay: "0.9s" }}>
-                    <p className="t-lead max-w-[36rem] text-ink">{site.headline}</p>
+                    <p className="t-lead max-w-[36rem] text-ink">
+                        {site.statement.before}
+                        {site.statement.accent}
+                        {site.statement.after}
+                    </p>
                     <p className="max-w-[34rem] text-ink-2">{site.intro}</p>
                 </div>
                 <div
                     className="enter-fade flex flex-wrap content-start gap-3 md:col-span-5 md:justify-end"
                     style={{ animationDelay: "1s" }}
                 >
-                    <Action href="/#work">Explore projects</Action>
-                    <Action href="/#resume" variant="secondary">
-                        View résumé
+                    <Action href="/#work">Selected work</Action>
+                    <Action href="/#how" variant="secondary">
+                        How I build
                     </Action>
                     <Action href="/#contact" variant="secondary">
-                        Contact me
+                        Contact
                     </Action>
                 </div>
             </div>

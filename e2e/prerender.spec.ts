@@ -51,7 +51,8 @@ test.describe("without JavaScript", () => {
     }
     test("the home page shows every section", async ({ page }) => {
         await page.goto("/");
-        for (const id of ["work", "capabilities", "about", "contact"]) await expect(page.locator(`#${id}`)).toBeVisible();
+        for (const id of ["work", "how", "about", "contact"]) await expect(page.locator(`#${id}`)).toBeVisible();
+        await expect(page.locator("#resume")).toHaveCount(0);
     });
 });
 

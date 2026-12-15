@@ -64,7 +64,7 @@ test("focus reveals hidden content at once", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
     await page.waitForResponse((r) => /SplitText/.test(r.url()));
-    const item = "#capabilities ol > li";
+    const item = "#how ol > li";
     await expect.poll(() => opacity(page, item)).toBe("0");
     await page.locator(`${item} a`).first().focus();
     await expect.poll(() => opacity(page, item)).toBe("1");

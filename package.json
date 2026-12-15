@@ -11,7 +11,8 @@
     "test": "node --test scripts/*.test.mjs",
     "test:e2e": "playwright test",
     "build:qa": "node scripts/build-qa.mjs",
-    "budgets": "node scripts/check-budgets.mjs"
+    "budgets": "node scripts/check-budgets.mjs",
+    "brand": "node scripts/brand/render-brand.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

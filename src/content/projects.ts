@@ -22,7 +22,7 @@ export const projects: Project[] = [
         status: "live",
         role: "Full-stack developer",
         stack: ["Next.js", "Tailwind CSS", "Express.js", "MongoDB", "Arabic RTL"],
-        layers: ["interface", "api", "data"],
+        layers: ["interface", "api", "data", "auth"],
         featured: true,
         timeline: "2 months",
         links: { live: "https://masar.work" },
@@ -73,6 +73,11 @@ export const projects: Project[] = [
             "Arabic, right-to-left interface throughout",
             "Platform figures published on the site: 95% placement rate, 2,000+ teachers, 500+ partner schools",
         ],
+        contributions: [
+            "All of the backend: the Express.js API and its MongoDB database",
+            "Login and permissions",
+            "The Next.js front end, Arabic and right to left",
+        ],
     },
     {
         slug: "learn2ux",
@@ -83,8 +88,8 @@ export const projects: Project[] = [
         category: "full-stack",
         status: "live",
         role: "Full-stack developer",
-        stack: ["Next.js", "React", "Tailwind CSS", "i18n"],
-        layers: ["interface"],
+        stack: ["Next.js", "React", "Tailwind CSS", "Supabase", "PostgreSQL", "i18n"],
+        layers: ["interface", "api", "data", "auth"],
         featured: true,
         timeline: "2 months",
         links: { live: "https://learn2ux.com" },
@@ -108,10 +113,20 @@ export const projects: Project[] = [
                 title: "Problem",
                 body: "Arabic-speaking UX beginners had no localised, structured resource. Existing material was English-only, scattered and overwhelming for newcomers.",
             },
+            {
+                title: "Architecture",
+                body: "The front end and the backend are separate codebases. The data lives in PostgreSQL on Supabase.",
+            },
         ],
         highlights: [
             "130+ answers across 8 categories",
             "Full Arabic and English experience",
+        ],
+        contributions: [
+            "All of the backend, in its own codebase",
+            "The database, in PostgreSQL on Supabase",
+            "Login and permissions",
+            "The bilingual Next.js front end, Arabic and English",
         ],
     },
     {

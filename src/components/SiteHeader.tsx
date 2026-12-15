@@ -41,9 +41,9 @@ export function SiteHeader() {
                 <Link
                     to="/"
                     className="text-[1.0625rem] font-[650] tracking-[-0.01em] [font-stretch:112%]"
-                    aria-label={`${site.name}, home`}
+                    aria-label={`${site.brand}, home`}
                 >
-                    {site.name}
+                    {site.brand}
                 </Link>
 
                 <nav aria-label="Main" className="ml-auto hidden md:block">
