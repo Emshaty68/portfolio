@@ -41,7 +41,11 @@ check("Motion (GSAP + SplitText)", prod.filter((f) => /\/(gsap|SplitText)-[^/]+\
 const fonts = prod.filter((f) => /\/(instrument-serif-latin|emshaty-mono-latin)-[^/]+\.woff2$/.test(f));
 check("Added fonts (woff2)", fonts.reduce((s, f) => s + kb(readFileSync(f).length), 0), limits.fonts, "KB");
 
-// The 3D chunk ships in production once a page uses it (Phase 4); until then it is measured in the QA build.
+// The production build ships the 3D chunk (the hero's ThreeSlot refers to it) but never the QA-only test scene or routes.
+const qaOnly = prod.filter((f) => /\/TestScene-[^/]+\.js$/.test(f) || (f.endsWith(".js") && readFileSync(f, "utf8").includes("__qa")));
+check("QA-only code in production", qaOnly.length, 0, "files");
+
+// Measured from the production build when present, otherwise from the QA build.
 const stage = [...prod, ...(existsSync(join(root, "dist-qa")) ? assets("dist-qa") : [])].find((f) => /\/Stage-[^/]+\.js$/.test(f));
 if (stage) check("3D chunk", gz(stage), limits.three);
 else console.warn("3D chunk not found: run npm run build:qa to measure it");

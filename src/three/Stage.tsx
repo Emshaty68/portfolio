@@ -9,9 +9,10 @@ export interface SceneProps {
     tier: Tier;
 }
 
-const scenes: Record<SceneName, ComponentType<SceneProps>> = {
-    test: lazy(() => import("./scenes/TestScene.tsx")),
-};
+// The F-05 test scene is for QA builds only; the condition is replaced at build time, so production
+// builds don't contain it. A scene missing from the build throws, and ThreeSlot keeps the poster.
+const scenes: Partial<Record<SceneName, ComponentType<SceneProps>>> =
+    import.meta.env.VITE_QA_ROUTES === "1" ? { test: lazy(() => import("./scenes/TestScene.tsx")) } : {};
 
 interface StageProps {
     scene: SceneName;
@@ -29,6 +30,7 @@ interface StageProps {
  */
 export default function Stage({ scene, tier, onReady, onLost }: StageProps) {
     const Scene = scenes[scene];
+    if (!Scene) throw new Error(`The "${scene}" scene is not in this build`);
     const host = useRef<HTMLDivElement>(null);
     const [visible, setVisible] = useState(true);
 
