@@ -1,10 +1,7 @@
 node_modules
 dist
-.env
-.env.*
 !.env.example
 .DS_Store
-.vscode
 *.log
 .tmp
 dist-qa
@@ -12,3 +9,4 @@ test-results
 playwright-report
 lighthouse-report
 .lighthouseci
+config.bat
