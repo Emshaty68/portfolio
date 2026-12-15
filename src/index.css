@@ -540,3 +540,40 @@ html.theme-vt::view-transition-new(root) {
     }
 }
 
+@layer components {
+    /* Header */
+    .header-wordmark {
+        font-size: 1.375rem;
+        font-weight: 620;
+        font-stretch: var(--stretch-wordmark);
+        letter-spacing: var(--tracking-wordmark);
+        line-height: 1;
+        color: var(--color-ink);
+    }
+    .nav-link {
+        position: relative;
+        padding-block: 0.5rem;
+        transition: color var(--dur-fast);
+    }
+    .nav-link:hover,
+    .nav-link[aria-current] {
+        color: var(--color-ink);
+    }
+    /* The current section: a short accent rule under the link. */
+    .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--color-accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform var(--dur-base) var(--ease-out-quint);
+    }
+    .nav-link[aria-current]::after {
+        transform: scaleX(1);
+    }
+}
