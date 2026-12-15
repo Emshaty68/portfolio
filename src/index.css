@@ -293,6 +293,10 @@ html.theme-vt::view-transition-new(root) {
     object-fit: contain;
     transition: opacity var(--dur-base) var(--ease-out-quint);
 }
+[data-theme="light"] .three-slot-poster[data-poster-theme="dark"],
+:root:not([data-theme="light"]) .three-slot-poster[data-poster-theme="light"] {
+    display: none;
+}
 .three-slot-stage {
     position: absolute;
     inset: 0;
@@ -305,3 +309,91 @@ html.theme-vt::view-transition-new(root) {
 .three-slot[data-live] .three-slot-poster {
     opacity: 0;
 }
+
+/* ---------------------------------------------------------------------------
+   Home: 01 Hero. The wordmark is sized to the width of its container (cqi),
+   so "Emshaty" spans the measure at every width without overflowing.
+   --------------------------------------------------------------------------- */
+@layer components {
+    .hero {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        min-height: calc(100svh - 4.5rem);
+        padding-bottom: 1.5rem;
+    }
+    .hero-top {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        padding-top: clamp(1.5rem, 6vh, 5rem);
+    }
+    .hero-copy {
+        display: grid;
+        gap: 1.75rem;
+        max-width: 36rem;
+        align-content: start;
+    }
+    .hero-statement {
+        font-size: clamp(1.375rem, 2.3vw, 2.125rem);
+        font-weight: 450;
+        line-height: 1.28;
+        letter-spacing: -0.015em;
+        text-wrap: pretty;
+    }
+    .hero-statement em {
+        font-size: 1.1em;
+    }
+    /* On narrow screens the Stack stays smaller than the wordmark, so the
+       wordmark remains the LCP element (e2e/home.spec.ts checks it). */
+    .hero-stack {
+        aspect-ratio: 1078 / 860;
+        width: min(45%, 11rem);
+        align-self: flex-end;
+        margin-top: auto;
+    }
+    .hero-title {
+        display: grid;
+        gap: 1rem;
+        margin-top: clamp(1.5rem, 5vh, 3.5rem);
+        container-type: inline-size;
+        /* "Emshaty" measures 4.37em from its optical left edge; 22.5cqi leaves a
+           sliver of air. A wider fallback font is clipped, never scrolled. */
+        --wordmark-fit: 22.5cqi;
+        overflow-x: clip;
+        font-weight: inherit;
+    }
+    .hero-wordmark {
+        display: block;
+        font-size: var(--wordmark-fit);
+        font-weight: 620;
+        font-stretch: var(--stretch-wordmark);
+        letter-spacing: var(--tracking-wordmark);
+        line-height: 0.8;
+        margin-left: -0.045em;
+        padding-bottom: 0.17em; /* clears the descender of the y above the rule */
+        white-space: nowrap;
+    }
+    .hero-role {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 1px solid var(--color-rule);
+        padding-top: 0.9rem;
+        color: var(--color-ink-2);
+    }
+
+    @media (min-width: 48rem) {
+        .hero-top {
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            align-items: center;
+        }
+        .hero-stack {
+            width: 100%;
+            max-width: 34rem;
+            justify-self: end;
+            margin-top: 0;
+        }
+    }
+}
+

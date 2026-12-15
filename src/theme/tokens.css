@@ -107,7 +107,7 @@
     --stretch-text: 100%;
 
     /* Fluid scale, ratio ~1.25, plus one editorial size used once per page */
-    --text-editorial: clamp(4.5rem, 20.5vw, 22rem); /* fitted so the 7-letter wordmark spans the measure */
+    /* The editorial size (the hero wordmark) is fitted to its container: .hero-title in index.css */
     --text-display: clamp(3.25rem, 9vw, 8rem);
     --text-h1: clamp(2.5rem, 6vw, 4.75rem);
     --text-h2: clamp(2rem, 4.2vw, 3.25rem);

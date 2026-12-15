@@ -1,5 +1,4 @@
 import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { useTheme } from "../theme/theme.ts";
 import { whenIdle } from "../motion/policy.ts";
 import { getTier, lowerTier, subscribeTier, type Tier } from "./tier.ts";
 import type { SceneName } from "./scenes.ts";
@@ -15,7 +14,8 @@ export interface Poster {
 }
 
 interface ThreeSlotProps {
-    scene: SceneName;
+    /** The scene to load over the poster, or null for the poster alone (a scene not built yet). */
+    scene: SceneName | null;
     /** Rendered from the scene itself; stands in until the first frame, and for good at tier 0. */
     poster: Poster;
     className?: string;
@@ -27,15 +27,14 @@ interface ThreeSlotProps {
  * scene's arrival never shifts layout.
  */
 export function ThreeSlot({ scene, poster, className = "" }: ThreeSlotProps) {
-    const theme = useTheme();
     const tier = useSyncExternalStore(subscribeTier, getTier, () => 0 as Tier);
     const [load, setLoad] = useState(false);
     const [live, setLive] = useState(false);
 
     useEffect(() => {
-        if (getTier() === 0) return;
+        if (scene === null || getTier() === 0) return;
         return whenIdle(() => setLoad(true));
-    }, []);
+    }, [scene]);
 
     const failed = () => {
         setLive(false);
@@ -44,15 +43,23 @@ export function ThreeSlot({ scene, poster, className = "" }: ThreeSlotProps) {
 
     return (
         <div className={`three-slot ${className}`} data-live={live || undefined} aria-hidden="true">
-            <img
-                className="three-slot-poster"
-                src={poster[theme]}
-                width={poster.width}
-                height={poster.height}
-                alt=""
-                decoding="async"
-            />
-            {load && tier > 0 && (
+            {/* One poster per theme; CSS shows the one for the current theme, and a lazy image that is
+                not displayed is never fetched, so the page loads only the poster it shows, even
+                before hydration. */}
+            {(["dark", "light"] as const).map((t) => (
+                <img
+                    key={t}
+                    className="three-slot-poster"
+                    data-poster-theme={t}
+                    src={poster[t]}
+                    width={poster.width}
+                    height={poster.height}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                />
+            ))}
+            {scene !== null && load && tier > 0 && (
                 <StageBoundary onError={failed}>
                     <Suspense fallback={null}>
                         <Stage scene={scene} tier={tier} onReady={() => setLive(true)} onLost={failed} />

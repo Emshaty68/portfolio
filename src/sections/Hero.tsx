@@ -1,67 +1,58 @@
-import { Link } from "react-router";
 import { site } from "../content/site.ts";
-import { capabilities, layerLabels } from "../content/capabilities.ts";
 import { Action } from "../components/Action.tsx";
+import { ThreeSlot } from "../three/ThreeSlot.tsx";
+import { stackPoster } from "../three/posters.ts";
 
+/**
+ * 01: the brand at editorial scale, the title, one statement and three
+ * actions. The Stack sits on the right on wide screens and behind the copy,
+ * smaller, on narrow ones. The wordmark is the LCP element: its entrance moves
+ * it with transform only, so it paints at once.
+ */
 export function Hero() {
     return (
-        <section aria-labelledby="hero-title" className="container-page pb-20 pt-14 md:pb-28 md:pt-24">
-            <p className="enter-fade t-h3 font-[500] text-ink-2" style={{ animationDelay: "0.05s" }}>
-                {site.title}
-            </p>
-
-            <h1 id="hero-title" className="t-display mt-5 md:mt-7">
-                <span className="enter-rise block" style={{ animationDelay: "0.1s" }}>
-                    {site.brand}
-                </span>
-            </h1>
-
-            {/* The layers of a web application, drawn as one continuous line. */}
-            <nav aria-label="Capabilities by layer" className="mt-12 md:mt-16">
-                <div className="relative">
-                    <div className="enter-draw h-px bg-ink" style={{ animationDelay: "0.45s" }} />
-                    <ol className="grid grid-cols-6">
-                        {capabilities.map((c, i) => (
-                            <li
-                                key={c.layer}
-                                className="enter-fade relative pt-4"
-                                style={{ animationDelay: `${0.6 + i * 0.08}s` }}
-                            >
-                                <span className="absolute left-0 top-[-4px] h-[9px] w-px bg-ink" aria-hidden />
-                                <Link
-                                    to="/#how"
-                                    className="t-small text-ink-2 transition-colors hover:text-accent"
-                                >
-                                    {layerLabels[c.layer]}
-                                </Link>
-                            </li>
-                        ))}
-                    </ol>
-                </div>
-            </nav>
-
-            <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:gap-8">
-                <div className="enter-fade flex flex-col gap-5 md:col-span-7" style={{ animationDelay: "0.9s" }}>
-                    <p className="t-lead max-w-[36rem] text-ink">
+        <section aria-labelledby="hero-title" className="hero container-page">
+            <div className="hero-top">
+                <div className="hero-copy">
+                    {site.availability && (
+                        <p className="enter-fade t-meta inline-flex items-center gap-2.5 text-ink-2" style={{ animationDelay: "0.05s" }}>
+                            <span className="h-[0.45rem] w-[0.45rem] rounded-full bg-success" aria-hidden />
+                            {site.availability}
+                        </p>
+                    )}
+                    <p className="hero-statement enter-fade" style={{ animationDelay: "0.25s" }}>
                         {site.statement.before}
-                        {site.statement.accent}
+                        <em className="t-serif text-accent">{site.statement.accent}</em>
                         {site.statement.after}
                     </p>
-                    <p className="max-w-[34rem] text-ink-2">{site.intro}</p>
+                    <ul aria-label="Jump to" className="enter-fade flex flex-wrap items-center gap-3" style={{ animationDelay: "0.4s" }}>
+                        <li>
+                            <Action href="/#work">Selected work</Action>
+                        </li>
+                        <li>
+                            <Action href="/#how" variant="secondary">
+                                How I build
+                            </Action>
+                        </li>
+                        <li>
+                            <Action href="/#contact" variant="quiet">
+                                Contact
+                            </Action>
+                        </li>
+                    </ul>
                 </div>
-                <div
-                    className="enter-fade flex flex-wrap content-start gap-3 md:col-span-5 md:justify-end"
-                    style={{ animationDelay: "1s" }}
-                >
-                    <Action href="/#work">Selected work</Action>
-                    <Action href="/#how" variant="secondary">
-                        How I build
-                    </Action>
-                    <Action href="/#contact" variant="secondary">
-                        Contact
-                    </Action>
-                </div>
+                <ThreeSlot scene={null} poster={stackPoster} className="hero-stack enter-fade" />
             </div>
+
+            <h1 id="hero-title" className="hero-title">
+                <span className="hero-wordmark enter-rise" style={{ animationDelay: "0.1s" }}>
+                    {site.brand}
+                </span>
+                <span className="hero-role t-meta enter-fade" style={{ animationDelay: "0.5s" }}>
+                    <span>{site.title}</span>
+                    <span aria-hidden="true">01 / 05</span>
+                </span>
+            </h1>
         </section>
     );
 }

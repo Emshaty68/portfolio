@@ -11,8 +11,18 @@ test("without usable WebGL the 3D chunk is never requested", async ({ page }) =>
     await page.waitForTimeout(2000);
     await expect(page.getByTestId("tier")).toHaveText("Tier 0");
     expect(requested).toEqual([]);
-    await expect(page.locator(".three-slot-poster")).toBeVisible();
+    await expect(page.locator(".three-slot-poster:visible")).toBeVisible();
     await expect(page.locator(".three-slot canvas")).toHaveCount(0);
+});
+
+test("only the current theme's poster is fetched", async ({ page }) => {
+    const posters: string[] = [];
+    page.on("request", (r) => r.url().includes("/posters/") && posters.push(new URL(r.url()).pathname));
+    await page.goto(QA, { waitUntil: "networkidle" });
+    expect(posters).toEqual(["/posters/stack-dark.webp"]);
+    await page.getByRole("button", { name: "Lights" }).click();
+    await expect(page.locator(".three-slot-poster:visible")).toHaveAttribute("src", "/posters/stack-light.webp");
+    await expect.poll(() => posters).toEqual(["/posters/stack-dark.webp", "/posters/stack-light.webp"]);
 });
 
 test.describe("with 3D", () => {
@@ -26,13 +36,13 @@ test.describe("with 3D", () => {
         await page.goto(`${QA}?tier=3`);
         expect(early).toEqual([]);
         const slot = page.locator(".three-slot");
-        await expect(slot.locator(".three-slot-poster")).toBeVisible();
+        await expect(slot.locator(".three-slot-poster:visible")).toBeVisible();
         await expect(slot).toHaveAttribute("data-live", "true", { timeout: 20_000 });
         await expect(slot.locator("canvas")).toHaveCount(1);
         // Theme change while the scene is live: no errors (checked by the fixture).
         await page.getByRole("button", { name: "Lights" }).click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-        await expect(slot.locator(".three-slot-poster")).toHaveAttribute("src", "/posters/stack-light.webp");
+        await expect(slot.locator(".three-slot-poster:visible")).toHaveAttribute("src", "/posters/stack-light.webp");
         await page.waitForTimeout(800);
     });
 
@@ -50,7 +60,7 @@ test.describe("with 3D", () => {
         });
         await expect(slot).not.toHaveAttribute("data-live");
         await expect(slot.locator("canvas")).toHaveCount(0);
-        await expect(slot.locator(".three-slot-poster")).toBeVisible();
+        await expect(slot.locator(".three-slot-poster:visible")).toBeVisible();
     });
 
     test("leaving the page unmounts the canvas", async ({ page }) => {

@@ -1,4 +1,5 @@
 import { ThreeSlot } from "../three/ThreeSlot.tsx";
+import { stackPoster } from "../three/posters.ts";
 import { getTier } from "../three/tier.ts";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.ts";
 
@@ -18,7 +19,7 @@ export default function QaThreePage() {
             <ThreeSlot
                 scene="test"
                 className="mt-8 aspect-[16/10] w-full max-w-[56rem]"
-                poster={{ dark: "/posters/stack-dark.webp", light: "/posters/stack-light.webp", width: 1440, height: 900 }}
+                poster={stackPoster}
             />
             <div className="h-[150vh]" />
             <p id="below">End of page</p>
