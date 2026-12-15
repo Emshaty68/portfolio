@@ -436,3 +436,79 @@ html.theme-vt::view-transition-new(root) {
     }
 }
 
+/* 04 About: the portrait under the studio's key light. --light-x/y move with
+   the pointer (src/motion/usePortraitLight.ts); registered so they ease. */
+@property --light-x {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 24%;
+}
+@property --light-y {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 18%;
+}
+@layer components {
+    .portrait {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: 0;
+        width: 100%;
+        max-width: 30rem;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius-lg);
+        background: var(--color-bg-raised);
+        transition:
+            --light-x 700ms var(--ease-out-quint),
+            --light-y 700ms var(--ease-out-quint);
+    }
+    .portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 15%;
+        filter: var(--portrait-filter);
+        transition: filter var(--dur-theme);
+    }
+    /* The key light: the theme's gradient, blended into the photo. */
+    .portrait::before,
+    .portrait::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .portrait::before {
+        background: var(--portrait-light);
+        mix-blend-mode: var(--portrait-blend);
+    }
+    /* Its hot spot, which follows the pointer. */
+    .portrait::after {
+        background: radial-gradient(
+            circle at var(--light-x) var(--light-y),
+            color-mix(in srgb, var(--key-light-color) 32%, transparent),
+            transparent 58%
+        );
+        mix-blend-mode: soft-light;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .portrait img {
+                scale: 1.08;
+                animation: portrait-drift linear both;
+                animation-timeline: view();
+            }
+        }
+    }
+}
+@keyframes portrait-drift {
+    from {
+        translate: 0 -3%;
+    }
+    to {
+        translate: 0 3%;
+    }
+}
+
