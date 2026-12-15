@@ -76,6 +76,19 @@ test.describe("desktop and wider", () => {
         await expect(page.locator("#how .three-slot canvas")).toHaveCount(0);
         await expect(page.locator("#how .three-slot-poster:visible")).toHaveCount(1);
     });
+
+    test("How I build marks the layer being read, and only while it is read", async ({ page }) => {
+        await page.goto("/");
+        const rows = page.locator("#how ol > li");
+        for (const i of [0, 3, 5, 2]) {
+            // Put the row's top just inside the reading band (40-45% down the viewport).
+            await rows.nth(i).evaluate((row) => scrollBy(0, row.getBoundingClientRect().top - innerHeight * 0.41));
+            await expect(rows.nth(i)).toHaveAttribute("data-active", "true");
+            await expect(page.locator("#how li[data-active]")).toHaveCount(1);
+        }
+        await page.evaluate(() => scrollTo(0, 0));
+        await expect(page.locator("#how li[data-active]")).toHaveCount(0);
+    });
 });
 
 test("on a phone the hero wordmark, not the Stack, is the LCP element", async ({ page }, info) => {

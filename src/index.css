@@ -445,6 +445,18 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     .how-row:last-child {
         border-bottom: 1px solid var(--color-rule);
     }
+    .how-index {
+        color: var(--color-ink-3);
+    }
+    /* The row being read: its number takes the accent, as its slab lights in the Stack. */
+    .how-row[data-active] .how-index {
+        color: var(--color-accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .how-index {
+            transition: color var(--dur-base) var(--ease-out-quint);
+        }
+    }
     @media (min-width: 48rem) {
         .how-stack {
             width: 100%;
