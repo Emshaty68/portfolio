@@ -59,3 +59,10 @@ The full budget table is in §10 of the plan. These are the regression lines:
 - Initial JS **≤ 130 KB gz** (today 92 KB); the 3D code stays out of it.
 - CLS **≤ 0.05** (today ≤ 0.021).
 - Accessibility **100** and 0 axe violations in both themes.
+
+## Change log
+
+| Task | Initial JS (gz) | CSS (gz) | Note |
+|---|---|---|---|
+| Baseline (`814df95`) | 92.50 KB | 7.36 KB | React 18.3.1 |
+| F-01 React 19 | 115.93 KB (+23.4 KB) | 7.36 KB | React and React DOM 19.3.1. React DOM 19 is larger, which leaves 14 KB of the 130 KB budget, so GSAP must load after first paint (Phase 1 finding 1). |
