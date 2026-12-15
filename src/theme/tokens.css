@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
    "Studio Hours" design tokens. Phase 1, task AD-03.
 
-   PREPARED, NOT WIRED: nothing imports this file yet. Phase 2 (F-02) maps
-   these semantic tokens into Tailwind's @theme and removes the old palette
-   in src/index.css.
+   Imported by src/index.css, which maps the colour, font and easing tokens
+   into Tailwind utilities (bg-bg, text-ink, font-serif...). The theme is set
+   on <html data-theme> before first paint by public/theme-init.js.
 
    One rule behind every value: the theme switch changes the LIGHT in the
    studio, not the objects. Dark is "after hours" (a warm tungsten key light on
@@ -32,6 +32,7 @@
     --color-on-accent: #101113; /* text on accent fills */
     --color-danger: #F2958A;
     --color-success: #8FD1A8;
+    --shadow-color: rgb(0 0 0 / 0.5);
 
     /* Atmosphere */
     --vignette: radial-gradient(120% 90% at 70% 30%, transparent 55%, rgb(0 0 0 / 0.28));
@@ -73,6 +74,7 @@
     --color-on-accent: #FFFFFF;
     --color-danger: #A3261C;
     --color-success: #1D6B45;
+    --shadow-color: rgb(23 25 28 / 0.35);
 
     --vignette: none;
     --grain-opacity: 0.035;

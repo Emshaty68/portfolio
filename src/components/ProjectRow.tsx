@@ -12,7 +12,7 @@ export function ProjectRow({ project, headingLevel = "h3" }: { project: Project;
     const Heading = headingLevel;
     return (
         <li className="group relative grid grid-cols-[7rem_1fr] gap-x-5 gap-y-3 border-t border-rule py-6 sm:grid-cols-[11rem_1fr] md:grid-cols-12 md:gap-x-8 md:py-8">
-            <div className="row-span-2 self-start overflow-hidden rounded-[var(--radius-sm)] bg-paper-2 md:col-span-3 md:row-span-1">
+            <div className="row-span-2 self-start overflow-hidden rounded-[var(--radius-sm)] bg-bg-raised md:col-span-3 md:row-span-1">
                 <img
                     src={project.cover.src}
                     alt=""

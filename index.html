@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#f4f5f1" />
+        <meta name="theme-color" content="#101113" />
+        <!-- Sets data-theme before first paint (external file: the CSP allows no inline script). -->
+        <script src="/theme-init.js"></script>
         <!-- Title, description, canonical and social tags are filled at build time from src/content (build/static-pages.ts). -->
         <title>%SITE_NAME%</title>
         <meta name="description" content="" />

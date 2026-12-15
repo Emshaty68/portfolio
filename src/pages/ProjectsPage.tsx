@@ -43,11 +43,11 @@ export function ProjectsPage() {
                                 onClick={() => setParams(f.value ? { type: f.value } : {}, { replace: true })}
                                 className={`h-10 rounded-full border px-4 t-small font-[550] transition-colors ${
                                     pressed
-                                        ? "border-ink bg-ink text-paper"
+                                        ? "border-ink bg-ink text-bg"
                                         : "border-ink/20 text-ink-2 hover:border-ink hover:text-ink"
                                 }`}
                             >
-                                {f.label} <span className={pressed ? "text-paper/60" : "text-ink-3"}>{f.count}</span>
+                                {f.label} <span className={pressed ? "text-bg/60" : "text-ink-3"}>{f.count}</span>
                             </button>
                         );
                     })}

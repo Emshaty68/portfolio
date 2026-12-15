@@ -66,3 +66,4 @@ The full budget table is in §10 of the plan. These are the regression lines:
 |---|---|---|---|
 | Baseline (`814df95`) | 92.50 KB | 7.36 KB | React 18.3.1 |
 | F-01 React 19 | 115.93 KB (+23.4 KB) | 7.36 KB | React and React DOM 19.3.1. React DOM 19 is larger, which leaves 14 KB of the 130 KB budget, so GSAP must load after first paint (Phase 1 finding 1). |
+| F-02/F-03 theme and tokens | 116.56 KB (+0.6 KB) | 8.69 KB (+1.3 KB) | Dark default plus light theme. Fonts come from the unmodified `@fontsource` packages, not the Phase 1 subsets, so the Monaspace Reserved Font Name issue doesn't arise. Monaspace Neon (44 KB, used by the "Lights" label) now loads on every page; Instrument Serif (21 KB regular, 22 KB italic) loads only where the serif is used, which starts in Phase 3. |

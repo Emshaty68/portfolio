@@ -16,7 +16,7 @@ export function About() {
                         height={999}
                         loading="lazy"
                         decoding="async"
-                        className="aspect-[4/5] w-full max-w-[22rem] rounded-[var(--radius-lg)] bg-paper-2 object-cover object-top grayscale-[15%]"
+                        className="aspect-[4/5] w-full max-w-[22rem] rounded-[var(--radius-lg)] bg-bg-raised object-cover object-top grayscale-[15%]"
                     />
                 </div>
 

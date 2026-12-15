@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import { site } from "../content/site.ts";
+import { ThemeSwitch } from "./ThemeSwitch.tsx";
 
 export function SiteHeader() {
     const [open, setOpen] = useState(false);
@@ -26,13 +27,13 @@ export function SiteHeader() {
 
     return (
         <header
-            className={`sticky top-0 z-40 bg-paper transition-[border-color] duration-300 border-b ${
+            className={`sticky top-0 z-40 bg-bg transition-[border-color] duration-300 border-b ${
                 scrolled || open ? "border-rule" : "border-transparent"
             }`}
         >
             <a
                 href="#main"
-                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-bg"
             >
                 Skip to content
             </a>
@@ -45,7 +46,7 @@ export function SiteHeader() {
                     {site.name}
                 </Link>
 
-                <nav aria-label="Main" className="hidden md:block">
+                <nav aria-label="Main" className="ml-auto hidden md:block">
                     <ul className="flex items-center gap-8 text-[0.9375rem] text-ink-2">
                         {site.nav.map((item) => (
                             <li key={item.href}>
@@ -56,6 +57,8 @@ export function SiteHeader() {
                         ))}
                     </ul>
                 </nav>
+
+                <ThemeSwitch className="ml-auto md:ml-2" />
 
                 <button
                     type="button"
@@ -73,7 +76,7 @@ export function SiteHeader() {
                 id="mobile-nav"
                 aria-label="Main"
                 hidden={!open}
-                className="border-t border-rule bg-paper md:hidden"
+                className="border-t border-rule bg-bg md:hidden"
             >
                 <ul className="container-page flex flex-col py-3">
                     {site.nav.map((item) => (

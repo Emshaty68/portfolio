@@ -1,46 +1,56 @@
 @import "@fontsource-variable/mona-sans/standard.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
+@import "@fontsource/monaspace-neon/latin-400.css";
 @import "tailwindcss";
+@import "./theme/tokens.css";
 
 /* ---------------------------------------------------------------------------
-   Design tokens
-   Paper and graphite with a single cobalt accent. One variable typeface
-   (Mona Sans): its width axis carries the headlines, its normal width the text.
+   Design tokens live in src/theme/tokens.css ("Studio Hours": dark by
+   default, light when data-theme="light"). Tailwind's default palette is
+   removed; the utilities below point at the token variables, so bg-bg,
+   text-ink, border-rule and the rest follow the theme.
    --------------------------------------------------------------------------- */
 @theme {
-    --color-paper: #f4f5f1;
-    --color-paper-2: #e9ebe5;
-    --color-surface: #ffffff;
-    --color-ink: #17191c;
-    --color-ink-2: #474c54;
-    --color-ink-3: #686e77;
-    --color-rule: #d8dbd3;
-    --color-accent: #2a44c9;
-    --color-accent-ink: #1e33a0;
-    --color-accent-soft: #e2e6f8;
-    --color-danger: #a3261c;
-    --color-success: #1d6b45;
-
-    --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-
-    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --color-*: initial;
 }
+
+@theme reference {
+    --color-bg: var(--color-bg);
+    --color-bg-raised: var(--color-bg-raised);
+    --color-surface: var(--color-surface);
+    --color-ink: var(--color-ink);
+    --color-ink-2: var(--color-ink-2);
+    --color-ink-3: var(--color-ink-3);
+    --color-rule: var(--color-rule);
+    --color-control: var(--color-control);
+    --color-accent: var(--color-accent);
+    --color-accent-ink: var(--color-accent-ink);
+    --color-on-accent: var(--color-on-accent);
+    --color-danger: var(--color-danger);
+    --color-success: var(--color-success);
+
+    --font-sans: var(--font-sans);
+    --font-serif: var(--font-serif);
+    --font-mono: var(--font-mono);
+
+    --ease-out-quint: var(--ease-out-quint);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 @layer base {
     html {
-        color-scheme: light;
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
     }
 
     body {
-        background: var(--color-paper);
+        background: var(--color-bg);
         color: var(--color-ink);
         font-family: var(--font-sans);
-        font-size: 1.0625rem;
+        font-size: var(--text-body);
         line-height: 1.6;
         font-weight: 400;
         font-stretch: 100%;
@@ -51,7 +61,7 @@
 
     ::selection {
         background: var(--color-accent);
-        color: #fff;
+        color: var(--color-on-accent);
     }
 
     :focus-visible {
@@ -166,7 +176,7 @@
 
     /* Screenshot mat: a quiet frame that lets loud product imagery sit on the page */
     .frame {
-        background: var(--color-paper-2);
+        background: var(--color-bg-raised);
         border-radius: var(--radius-lg);
         padding: clamp(0.625rem, 1.6vw, 1.25rem);
         overflow: hidden;
@@ -176,8 +186,8 @@
         width: 100%;
         border-radius: var(--radius-sm);
         box-shadow:
-            0 0 0 1px rgb(23 25 28 / 0.06),
-            0 12px 32px -18px rgb(23 25 28 / 0.35);
+            0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+            0 12px 32px -18px var(--shadow-color);
         transition: transform 0.6s var(--ease-out-quint);
     }
     a:hover .frame img,
@@ -229,4 +239,74 @@
 
 .hero-appear {
     animation: appear 0.6s ease-out both;
+}
+
+/* ---------------------------------------------------------------------------
+   Studio Hours type: Instrument Serif for one accent word per heading and for
+   case-study titles; Monaspace Neon for metadata (14 px minimum).
+   --------------------------------------------------------------------------- */
+@layer components {
+    .t-serif {
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-stretch: 100%;
+        letter-spacing: -0.01em;
+    }
+
+    .t-meta {
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
+        line-height: 1.4;
+        letter-spacing: var(--tracking-meta);
+    }
+
+    /* The theme switch, drawn as a light switch. */
+    .theme-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 2.75rem;
+        padding-inline: 0.25rem;
+        color: var(--color-ink-2);
+        cursor: pointer;
+        transition: color var(--dur-fast);
+    }
+    .theme-switch:hover {
+        color: var(--color-ink);
+    }
+    .theme-switch-track {
+        position: relative;
+        width: 2.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--color-control);
+        border-radius: var(--radius-pill);
+    }
+    .theme-switch-knob {
+        position: absolute;
+        top: 50%;
+        left: 0.2rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        translate: 0 -50%;
+        background: var(--color-accent);
+        /* After hours the knob glows like the tungsten key light. */
+        box-shadow: 0 0 0.6rem 0.1rem color-mix(in srgb, var(--color-accent) 55%, transparent);
+        transition: left var(--dur-base) var(--ease-out-quint);
+    }
+    .theme-switch[aria-pressed="true"] .theme-switch-knob {
+        left: calc(100% - 0.95rem);
+        box-shadow: none;
+    }
+}
+
+/* Theme switch: no cross-fade; the new state is revealed by a circle growing
+   from the switch (src/theme/theme.ts). */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-new(root) {
+    z-index: 1;
 }
