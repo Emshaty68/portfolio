@@ -148,6 +148,8 @@ These came from building the prototype. They don't change the direction, but the
 
 ## Decisions to confirm before Phase 2
 
+**Approved as proposed on 15 December 2026** ("continue"). Phase 2 is built on all five; any of them can still be changed in Phase 3.
+
 1. **The direction as a whole:** graphite and tungsten after hours, paper and cobalt in daylight, with the switch drawn as a light.
 2. **Hero composition:** the wordmark across the full measure, with the Stack partly behind it.
 3. **Serif accents:** one Instrument Serif italic word per heading ("end to end", "build", "work", "talk"), and serif case-study titles.

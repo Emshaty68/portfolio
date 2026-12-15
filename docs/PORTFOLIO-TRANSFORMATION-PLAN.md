@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** approved with changes on 15 December 2026 (§0). Phase 0 and Phase 1 are in progress. Phase 2 starts after you approve the Phase 1 art direction.
+**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phase 2 (Foundations) is done on branch `claude/gifted-sagan-leppfr`; see the status note at the start of Phase 2 in §9. Phase 3 (Content and structure) is next.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -692,6 +692,25 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 **3D-01 to 3D-03: Avatar capture and spikes.** Deferred with the avatar (§0).
 
 ### Phase 2: Foundations
+
+> **Status (15 Dec 2026): done.** Every task below is implemented, tested and committed separately, except F-06 (deferred with the avatar). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | F-01 React 19 | `e9c069c` | React 19.3. No code changes needed. Initial JS rose from 92.5 to 115.9 KB gz. |
+> | F-02/F-03 Theme and tokens | `7a16c96`, `a7cae4d` | Dark default plus light, the "Lights" switch, no flash, contrast and hard-coded-colour guards in `npm test`. |
+> | F-04 Motion | `caff9f7` | GSAP loads after first paint (30.8 KB gz). The hero heading is now the LCP element. CLS while scrolling is 0.008. |
+> | F-05/F-07 3D island and CSP | `16c439e` | `src/three/`, tiers, posters, context-loss fallback. 3D chunk 244 KB gz (budget 260). 0 CSP violations. |
+> | Q-01 CI | `6f0dab9` | `.github/workflows/ci.yml`: budgets, Playwright (60 tests) and Lighthouse CI. |
+> | F-08 Prerender | `7249da8` | Every static route is in its HTML and hydrates in place. Pages read without JavaScript. |
+>
+> **Where the build departed from this plan, and why:**
+> - **One canvas per 3D slot, not a shared `View.Port` canvas (F-05).** With the avatar deferred, the Stack is the only 3D surface. drei's `View` would also put 3D code in the initial bundle. Revisit if a second scene is added.
+> - **3D text is drawn to a canvas texture, not with troika (F-05/F-07).** This saves about 40 KB gz and a font fetch. It also removes both Phase 1 CSP failures (the blob worker and the CDN glyph fallback) instead of working around them.
+> - **ScrollTrigger is not loaded yet (F-04).** Reveals use IntersectionObserver. ScrollTrigger (+17 KB gz) will load with the Phase 4 scene that scrubs, which keeps the motion chunk at 31 KB instead of 48.
+> - **Monaspace is served as "Emshaty Mono" (F-03).** This is a subset renamed as the OFL's Reserved Font Name requires. Fontsource's full file would have put the added fonts at 85.6 KB, over the 70 KB budget; they are now 64.5 KB.
+> - **Unknown URLs are served `spa.html` (F-08).** This is an empty shell, so 404s don't briefly show the prerendered home page. `vercel.json` rewrites to it; the CSP is unchanged.
+> - **A QA build (`npm run build:qa`) adds test-only routes (`/__qa/three`) and a `?tier=` override.** Headless browsers render WebGL in software and would otherwise always get tier 0. Production builds contain neither.
 
 **F-01: Upgrade to React 19**
 - **Objective:** unlock R3F 9 and drei 10.
