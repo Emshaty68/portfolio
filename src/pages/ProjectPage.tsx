@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router";
-import { ArrowLeft } from "lucide-react";
-import { getNextProject, getProject } from "../lib/projects.ts";
+import { getNextProject, getProject, categoryLabels, statusLabels } from "../lib/projects.ts";
+import { projects } from "../content/projects.ts";
 import { useDocumentMeta } from "../hooks/useDocumentMeta.ts";
 import { projectMeta } from "../lib/meta.ts";
 import { ProjectMeta } from "../components/ProjectMeta.tsx";
@@ -9,6 +9,11 @@ import { Gallery } from "../components/Gallery.tsx";
 import { LayerStrip } from "../components/LayerStrip.tsx";
 import { NotFoundPage } from "./NotFoundPage.tsx";
 
+/**
+ * A case study, set like an editorial spread: the project's name in the serif
+ * at display size, the cover across the measure, then the facts beside the
+ * text. Only the sections the project has evidence for are rendered.
+ */
 export function ProjectPage() {
     const { slug = "" } = useParams();
     const project = getProject(slug);
@@ -17,39 +22,28 @@ export function ProjectPage() {
     if (!project) return <NotFoundPage />;
 
     const next = getNextProject(project.slug);
-    const hasDetail =
-        (project.sections?.length ?? 0) > 0 ||
-        (project.highlights?.length ?? 0) > 0 ||
-        (project.contributions?.length ?? 0) > 0;
+    const number = String(projects.indexOf(project) + 1).padStart(2, "0");
+    const meta = [categoryLabels[project.category], statusLabels[project.status], project.year].filter(Boolean);
 
     return (
         <article aria-labelledby="project-title">
-            <header className="container-page pt-10 md:pt-16">
-                <Link to="/work" className="inline-flex items-center gap-2 t-small text-ink-2 hover:text-ink">
-                    <ArrowLeft size={16} aria-hidden />
-                    All projects
+            <header className="container-page pt-10 md:pt-14">
+                <Link to="/work" className="case-back t-meta text-ink-2 hover:text-ink">
+                    <span aria-hidden>← </span>All work
                 </Link>
-
-                <div className="mt-10 grid gap-10 md:mt-14 md:grid-cols-12 md:gap-8">
-                    <div className="flex flex-col gap-6 md:col-span-7">
-                        <h1 id="project-title" className="t-display !text-[clamp(3rem,8vw,7rem)]">
-                            {project.title}
-                        </h1>
-                        <p className="t-lead max-w-[38rem] text-ink-2">{project.summary}</p>
-                    </div>
-                    <div className="flex flex-col gap-8 md:col-span-4 md:col-start-9 md:pt-4">
-                        <ProjectMeta project={project} variant="full" />
-                        <div className="flex flex-col gap-3">
-                            <p className="t-small text-ink-3">Parts of the application I worked on</p>
-                            <LayerStrip layers={project.layers} />
-                        </div>
-                        <ProjectLinks project={project} />
-                    </div>
-                </div>
+                <p className="t-meta mt-10 flex items-center gap-3 text-ink-3 md:mt-14">
+                    <span className="text-ink">{number}</span>
+                    <span aria-hidden className="h-px w-8 bg-rule" />
+                    {meta.join(" · ")}
+                </p>
+                <h1 id="project-title" className="case-title t-serif">
+                    {project.title}
+                </h1>
+                <p className="case-summary t-lead">{project.summary}</p>
             </header>
 
-            <div className="container-page mt-14 md:mt-20">
-                <div className="frame">
+            <div className="container-page mt-12 md:mt-16">
+                <figure className="case-media frame">
                     <img
                         src={project.cover.src}
                         alt={project.cover.alt}
@@ -58,47 +52,57 @@ export function ProjectPage() {
                         decoding="async"
                         fetchPriority="high"
                     />
-                </div>
+                </figure>
             </div>
 
-            <div className="container-page mt-16 grid md:mt-24 md:grid-cols-12 md:gap-8">
-                <div className="flex flex-col gap-12 md:col-span-7 md:col-start-6">
-                    <section aria-labelledby="overview-title" className="flex flex-col gap-3">
-                        <h2 id="overview-title" className="t-h3">
+            <div className="case-body container-page mt-14 md:mt-24">
+                <aside aria-label="Project facts" className="case-facts">
+                    <ProjectMeta project={project} variant="full" />
+                    <div className="flex flex-col gap-3">
+                        <p className="t-small text-ink-3">Parts of the application I worked on</p>
+                        <LayerStrip layers={project.layers} />
+                    </div>
+                    <ProjectLinks project={project} />
+                </aside>
+
+                <div className="case-text">
+                    <section aria-labelledby="overview-title">
+                        <h2 id="overview-title" className="t-label">
                             Overview
                         </h2>
                         <p className="t-lead text-ink">{project.description}</p>
                     </section>
-
-                    {hasDetail && (
-                        <div className="flex flex-col gap-12">
-                            {project.sections?.map((s) => (
-                                <section key={s.title} className="flex flex-col gap-3">
-                                    <h2 className="t-h3">{s.title}</h2>
-                                    {s.body && <p className="text-ink-2">{s.body}</p>}
-                                    {s.points && <BulletList items={s.points} />}
-                                </section>
-                            ))}
-                            {project.contributions && project.contributions.length > 0 && (
-                                <section className="flex flex-col gap-3">
-                                    <h2 className="t-h3">What I did</h2>
-                                    <BulletList items={project.contributions} />
-                                </section>
-                            )}
-                            {project.highlights && project.highlights.length > 0 && (
-                                <section className="flex flex-col gap-3">
-                                    <h2 className="t-h3">Highlights</h2>
-                                    <BulletList items={project.highlights} />
-                                </section>
-                            )}
-                        </div>
+                    {project.sections?.map((s, i) => (
+                        <section key={s.title} aria-labelledby={`section-${i}`}>
+                            <h2 id={`section-${i}`} className="t-label">
+                                {s.title}
+                            </h2>
+                            {s.body && <p>{s.body}</p>}
+                            {s.points && s.points.length > 0 && <DashList items={s.points} />}
+                        </section>
+                    ))}
+                    {project.contributions && project.contributions.length > 0 && (
+                        <section aria-labelledby="contributions-title">
+                            <h2 id="contributions-title" className="t-label">
+                                What I did
+                            </h2>
+                            <DashList items={project.contributions} />
+                        </section>
+                    )}
+                    {project.highlights && project.highlights.length > 0 && (
+                        <section aria-labelledby="highlights-title">
+                            <h2 id="highlights-title" className="t-label">
+                                Highlights
+                            </h2>
+                            <DashList items={project.highlights} />
+                        </section>
                     )}
                 </div>
             </div>
 
             {project.gallery && project.gallery.length > 0 && (
                 <section aria-labelledby="screens-title" className="container-page mt-20 md:mt-28">
-                    <h2 id="screens-title" className="t-h3 mb-8">
+                    <h2 id="screens-title" className="t-label mb-8">
                         Screens
                     </h2>
                     <Gallery images={project.gallery} />
@@ -107,15 +111,12 @@ export function ProjectPage() {
 
             {next && next.slug !== project.slug && (
                 <nav aria-label="Next project" className="container-page mt-24 md:mt-32">
-                    <Link
-                        to={`/work/${next.slug}`}
-                        className="group grid gap-2 border-t border-rule pt-8 md:grid-cols-12 md:gap-8"
-                    >
-                        <span className="t-label md:col-span-4 md:pt-3">Next project</span>
-                        <span className="md:col-span-8">
-                            <span className="t-h1 block transition-colors group-hover:text-accent">{next.title}</span>
-                            <span className="mt-3 block max-w-[36rem] text-ink-2">{next.summary}</span>
+                    <Link to={`/work/${next.slug}`} className="case-next group">
+                        <span className="t-meta text-ink-3">Next project</span>
+                        <span className="case-next-title t-serif transition-colors group-hover:text-accent">
+                            {next.title}
                         </span>
+                        <span className="max-w-[36rem] text-ink-2">{next.summary}</span>
                     </Link>
                 </nav>
             )}
@@ -123,13 +124,12 @@ export function ProjectPage() {
     );
 }
 
-function BulletList({ items }: { items: string[] }) {
+/** A list set with em-dash markers, as in the case-study prototype. */
+function DashList({ items }: { items: string[] }) {
     return (
-        <ul className="flex flex-col gap-2 text-ink-2">
+        <ul className="case-list">
             {items.map((item) => (
-                <li key={item} className="relative pl-5 before:absolute before:left-0 before:top-[0.7em] before:h-px before:w-2.5 before:bg-ink-3">
-                    {item}
-                </li>
+                <li key={item}>{item}</li>
             ))}
         </ul>
     );

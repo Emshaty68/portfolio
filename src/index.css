@@ -651,6 +651,106 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     }
 }
 
+/* The layer strip: one line of the application's layers. Under 26rem the
+   six labels no longer fit side by side, so it folds into rows of three. */
+@layer components {
+    .layer-strip {
+        display: grid;
+        grid-template-columns: repeat(var(--layers), minmax(0, 1fr));
+    }
+    @media (max-width: 25.99rem) {
+        .layer-strip {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 0.875rem;
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Case study (W-03): the project's name in the serif at display size, the
+   cover across the measure, then the facts beside the text.
+   --------------------------------------------------------------------------- */
+@layer components {
+    /* Display type's line box can reach over the link above it. */
+    .case-back {
+        position: relative;
+        z-index: 1;
+    }
+    .case-title {
+        margin-top: 0.75rem;
+        margin-inline-start: -0.04em;
+        font-size: clamp(4rem, 15vw, 13rem);
+        line-height: 0.9;
+        letter-spacing: -0.01em;
+        overflow-wrap: break-word;
+    }
+    .case-summary {
+        margin-top: 1.5rem;
+        max-width: 30ch;
+        color: var(--color-ink-2);
+    }
+    .case-body {
+        display: grid;
+        gap: 3.5rem;
+    }
+    .case-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        align-self: start;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        max-width: 42rem;
+        color: var(--color-ink-2);
+    }
+    .case-text section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .case-list li {
+        display: grid;
+        grid-template-columns: 1.5rem minmax(0, 1fr);
+    }
+    .case-list li::before {
+        content: "\2014";
+        color: var(--color-ink-3);
+    }
+    .case-next {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-next-title {
+        font-size: clamp(3rem, 9vw, 7.5rem);
+        line-height: 0.95;
+    }
+    @media (min-width: 64rem) {
+        .case-body {
+            grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+            gap: clamp(2rem, 5vw, 6rem);
+        }
+        .case-facts {
+            position: sticky;
+            top: 7rem; /* below the sticky header (4.5rem) */
+        }
+    }
+}
+
 /* 04 About: the portrait under the studio's key light. --light-x/y move with
    the pointer (src/motion/usePointerLight.ts); registered so they ease. */
 @property --light-x {

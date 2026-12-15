@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect, useStoredTheme } from "./fixtures.ts";
+import { projects } from "../src/content/projects.ts";
 
-const routes = ["/", "/work", "/work/masar", "/work/learn2ux", "/work/not-a-project", "/not-a-page"];
+const routes = ["/", "/work", ...projects.map((p) => `/work/${p.slug}`), "/work/not-a-project", "/not-a-page"];
 
 for (const theme of ["dark", "light"] as const) {
     test.describe(`${theme} theme`, () => {
