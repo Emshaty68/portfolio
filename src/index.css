@@ -310,6 +310,26 @@ html.theme-vt::view-transition-new(root) {
     opacity: 0;
 }
 
+/* The home page's Stack: one canvas fixed behind the content, drawing into
+   the anchor slot on screen (src/three/StackStage.tsx). Hidden, not just
+   paused, when no anchor is near, so a paused frame never lingers. */
+.stack-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    visibility: hidden;
+}
+.stack-stage[data-shown] {
+    visibility: visible;
+}
+html[data-stack-live] .stack-stage .three-slot-stage {
+    opacity: 1;
+}
+html[data-stack-live] [data-stack-anchor] .three-slot-poster {
+    opacity: 0;
+}
+
 /* ---------------------------------------------------------------------------
    Home: 01 Hero. The wordmark is sized to the width of its container (cqi),
    so "Emshaty" spans the measure at every width without overflowing.

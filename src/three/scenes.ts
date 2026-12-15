@@ -3,4 +3,4 @@
  * registered in Stage.tsx, inside the lazy 3D chunk; this file holds only the
  * names so the main bundle can refer to them.
  */
-export type SceneName = "test";
+export type SceneName = "test" | "stack";

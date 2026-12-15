@@ -7,7 +7,7 @@ import { gzipSync } from "node:zlib";
 
 const limits = {
     initial: 130, // KB gz: JS needed to render the first page (entry + modulepreloads)
-    three: 260, // KB gz: the lazy 3D chunk
+    three: 260, // KB gz: the lazy 3D code (the Stage chunk and the Stack scene it loads)
     motion: 45, // KB gz: GSAP and SplitText
     fonts: 70, // KB: fonts added since the baseline (Instrument Serif regular and italic, Emshaty Mono)
 };
@@ -45,10 +45,13 @@ check("Added fonts (woff2)", fonts.reduce((s, f) => s + kb(readFileSync(f).lengt
 const qaOnly = prod.filter((f) => /\/TestScene-[^/]+\.js$/.test(f) || (f.endsWith(".js") && readFileSync(f, "utf8").includes("__qa")));
 check("QA-only code in production", qaOnly.length, 0, "files");
 
+// The 3D code a visitor downloads: the Stage chunk (three.js, fiber) and the Stack scene it loads.
 // Measured from the production build when present, otherwise from the QA build.
-const stage = [...prod, ...(existsSync(join(root, "dist-qa")) ? assets("dist-qa") : [])].find((f) => /\/Stage-[^/]+\.js$/.test(f));
-if (stage) check("3D chunk", gz(stage), limits.three);
-else console.warn("3D chunk not found: run npm run build:qa to measure it");
+const qa = existsSync(join(root, "dist-qa")) ? assets("dist-qa") : [];
+const chunk = (name) => [...prod, ...qa].find((f) => new RegExp(`/${name}-[^/]+\\.js$`).test(f));
+const three = ["Stage", "StackScene"].map(chunk);
+if (three.every(Boolean)) check("3D (Stage + StackScene)", three.reduce((s, f) => s + gz(f), 0), limits.three);
+else console.warn("3D chunks not found: run npm run build:qa to measure them");
 
 for (const r of rows)
     console.log(`${r.ok ? "PASS" : "FAIL"}  ${r.name.padEnd(26)} ${r.value.toFixed(1).padStart(7)} ${r.unit}  (limit ${r.limit})`);

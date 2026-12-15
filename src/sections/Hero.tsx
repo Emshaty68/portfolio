@@ -41,7 +41,7 @@ export function Hero() {
                         </li>
                     </ul>
                 </div>
-                <ThreeSlot scene={null} poster={stackPoster} className="hero-stack enter-fade" />
+                <ThreeSlot scene={null} anchor="hero" poster={stackPoster} className="hero-stack enter-fade" />
             </div>
 
             <h1 id="hero-title" className="hero-title">

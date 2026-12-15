@@ -53,6 +53,7 @@
     --key-light-color: #FFDDB0;
     --key-light-intensity: 5.5;
     --fill-light-intensity: 0.25;
+    --fill-light-color: #CFD8FF; /* cool bounce from the window side */
     --env-intensity: 0.6;
     --shadow-opacity: 0.55;
 }
@@ -91,6 +92,7 @@
     --key-light-color: #F4F7FF;
     --key-light-intensity: 3.4;
     --fill-light-intensity: 1.1;
+    --fill-light-color: #E4EAFF;
     --env-intensity: 1.35;
     --shadow-opacity: 0.22;
 }

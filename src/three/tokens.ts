@@ -11,6 +11,7 @@ export interface StageTokens {
     label: Color;
     keyColor: Color;
     keyIntensity: number;
+    fillColor: Color;
     fill: number;
     env: number;
     shadow: number;
@@ -38,6 +39,7 @@ export function readStageTokens(theme: Theme): StageTokens {
         label: col("--stack-label"),
         keyColor: col("--key-light-color"),
         keyIntensity: num("--key-light-intensity"),
+        fillColor: col("--fill-light-color"),
         fill: num("--fill-light-intensity"),
         env: num("--env-intensity"),
         shadow: num("--shadow-opacity"),
@@ -47,7 +49,14 @@ export function readStageTokens(theme: Theme): StageTokens {
 }
 
 export function cloneTokens(t: StageTokens): StageTokens {
-    return { ...t, stackColor: t.stackColor.clone(), edge: t.edge.clone(), label: t.label.clone(), keyColor: t.keyColor.clone() };
+    return {
+        ...t,
+        stackColor: t.stackColor.clone(),
+        edge: t.edge.clone(),
+        label: t.label.clone(),
+        keyColor: t.keyColor.clone(),
+        fillColor: t.fillColor.clone(),
+    };
 }
 
 /** Move `current` towards `target` by factor k (1 = snap). Returns true while still moving. */
@@ -57,6 +66,7 @@ export function stepTokens(current: StageTokens, target: StageTokens, k: number)
     current.edge.lerp(target.edge, k);
     current.label.lerp(target.label, k);
     current.keyColor.lerp(target.keyColor, k);
+    current.fillColor.lerp(target.fillColor, k);
     current.roughness = damp(current.roughness, target.roughness);
     current.metalness = damp(current.metalness, target.metalness);
     current.edgeIntensity = damp(current.edgeIntensity, target.edgeIntensity);

@@ -24,7 +24,7 @@ export function HowIBuild() {
 
             <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-8">
                 <div className="md:sticky md:top-28 md:col-span-5 md:self-start">
-                    <ThreeSlot scene={null} poster={stackPoster} className="how-stack" />
+                    <ThreeSlot scene={null} anchor="how" poster={stackPoster} className="how-stack" />
                 </div>
 
                 <ol ref={listRef} className="md:col-span-7">

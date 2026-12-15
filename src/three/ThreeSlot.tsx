@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useEffect, useState, useSyncExternalStore, t
 import { whenIdle } from "../motion/policy.ts";
 import { getTier, lowerTier, subscribeTier, type Tier } from "./tier.ts";
 import type { SceneName } from "./scenes.ts";
+import type { StackAnchor } from "./stack.ts";
 
 // The only import of 3D code: a separate chunk, requested after load and idle, and only at tier ≥ 1.
 const Stage = lazy(() => import("./Stage.tsx"));
@@ -19,6 +20,11 @@ interface ThreeSlotProps {
     /** Rendered from the scene itself; stands in until the first frame, and for good at tier 0. */
     poster: Poster;
     className?: string;
+    /**
+     * Marks this slot as a place for the home page's Stack, which one fixed
+     * canvas (StackStage) draws into whichever anchor is on screen.
+     */
+    anchor?: StackAnchor;
 }
 
 /**
@@ -26,7 +32,7 @@ interface ThreeSlotProps {
  * fact it shows is also in the text. The poster holds the final size, so the
  * scene's arrival never shifts layout.
  */
-export function ThreeSlot({ scene, poster, className = "" }: ThreeSlotProps) {
+export function ThreeSlot({ scene, poster, className = "", anchor }: ThreeSlotProps) {
     const tier = useSyncExternalStore(subscribeTier, getTier, () => 0 as Tier);
     const [load, setLoad] = useState(false);
     const [live, setLive] = useState(false);
@@ -42,7 +48,7 @@ export function ThreeSlot({ scene, poster, className = "" }: ThreeSlotProps) {
     };
 
     return (
-        <div className={`three-slot ${className}`} data-live={live || undefined} aria-hidden="true">
+        <div className={`three-slot ${className}`} data-live={live || undefined} data-stack-anchor={anchor} aria-hidden="true">
             {/* One poster per theme; CSS shows the one for the current theme, and a lazy image that is
                 not displayed is never fetched, so the page loads only the poster it shows, even
                 before hydration. */}
@@ -71,7 +77,7 @@ export function ThreeSlot({ scene, poster, className = "" }: ThreeSlotProps) {
 }
 
 /** Any failure in the 3D chunk (load error, shader error) leaves the poster in place. */
-class StageBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+export class StageBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
     state = { failed: false };
     static getDerivedStateFromError() {
         return { failed: true };
