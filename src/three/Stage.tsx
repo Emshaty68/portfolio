@@ -16,6 +16,17 @@ const scenes: Partial<Record<SceneName, ComponentType<SceneProps>>> = {
     ...(import.meta.env.VITE_QA_ROUTES === "1" ? { test: lazy(() => import("./scenes/TestScene.tsx")) } : {}),
 };
 
+/**
+ * QA builds only: ?dpr=N forces the pixel ratio, so the poster script can render
+ * the still tier-2 scene at 2× (scripts/brand/render-posters.mjs). Production
+ * builds drop this branch, like the ?tier override in tier.ts.
+ */
+function forcedDpr(): number | undefined {
+    if (!import.meta.env.VITE_QA_ROUTES) return undefined;
+    const dpr = Number(new URLSearchParams(location.search).get("dpr"));
+    return dpr > 0 && dpr <= 3 ? dpr : undefined;
+}
+
 interface StageProps {
     scene: SceneName;
     tier: Tier;
@@ -55,7 +66,7 @@ export default function Stage({ scene, tier, onReady, onLost, visible: shown }: 
     return (
         <div ref={host} className="three-slot-stage">
             <Canvas
-                dpr={tier >= 3 ? [1, 2] : [1, 1.25]}
+                dpr={forcedDpr() ?? (tier >= 3 ? [1, 2] : [1, 1.25])}
                 frameloop={frameloop}
                 camera={{ position: [0, 1.6, 7], fov: 30 }}
                 gl={{ antialias: true, powerPreference: "high-performance" }}

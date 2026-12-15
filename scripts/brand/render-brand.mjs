@@ -1,11 +1,11 @@
 // Renders the brand assets from the design tokens and the site content:
-//   public/og-image.png       1200×630 link preview (after-hours theme)
+//   public/og-image.png       1200×630 link preview (after-hours theme), with the
+//                             Stack from public/posters/stack-dark.webp (npm run posters)
 //   public/favicon.svg        "E" monogram, follows the system colour scheme
 //   public/images/favicon.png 32×32 fallback for browsers without SVG icons
 //   public/apple-touch-icon.png 180×180
 //
 // Run with `npm run brand`. Uses the preinstalled Playwright Chromium.
-// The 3D Stack is added to the OG image in task H-03.
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -79,12 +79,14 @@ h1 { margin-top: 34px; font-size: 200px; font-weight: 640; font-stretch: 125%; l
 .layers span { position: relative; padding-top: 18px; font-family: "Emshaty Mono"; font-size: 20px; color: ${dark["ink-2"]}; }
 .layers span::before { content: ""; position: absolute; left: 0; top: -6px; width: 2px; height: 14px; background: ${dark.ink}; }
 .mark { position: absolute; top: 72px; right: 80px; width: 64px; height: 64px; }
+.stack { position: absolute; left: 880px; top: 330px; width: 240px; height: auto; }
 </style></head><body>
 <p class="meta"><span class="dot"></span>${esc(site.availability ?? site.title)}</p>
 <h1>${esc(site.brand)}</h1>
 <p class="title">${esc(site.title.replace(/ (\S+)$/, ""))} <em>${esc(site.title.split(" ").at(-1))}</em></p>
 <div class="layers">${labels.map((l) => `<span>${esc(l)}</span>`).join("")}</div>
 <div class="mark">${monogram(dark)}</div>
+<img class="stack" src="${at("public/posters/stack-dark.webp")}" alt="">
 </body></html>`;
 
 const browser = await chromium.launch();
@@ -100,6 +102,8 @@ try {
         return [...document.fonts].filter((f) => f.status === "loaded").length;
     });
     if (loaded < 3) throw new Error(`only ${loaded} of 3 brand fonts loaded`);
+    if (!(await page.locator(".stack").evaluate((img) => img.complete && img.naturalWidth > 0)))
+        throw new Error("the Stack poster did not load: run npm run posters first");
     await page.screenshot({ path: root + "public/og-image.png" });
 
     for (const [size, file] of [

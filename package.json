@@ -12,7 +12,8 @@
     "test:e2e": "playwright test",
     "build:qa": "node scripts/build-qa.mjs",
     "budgets": "node scripts/check-budgets.mjs",
-    "brand": "node scripts/brand/render-brand.mjs"
+    "brand": "node scripts/brand/render-brand.mjs",
+    "posters": "node scripts/build-qa.mjs && node scripts/brand/render-posters.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

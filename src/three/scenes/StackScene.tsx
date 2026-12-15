@@ -6,6 +6,7 @@ import {
     Mesh,
     MeshBasicMaterial,
     MeshPhysicalMaterial,
+    Object3D,
     PerspectiveCamera,
     PlaneGeometry,
     PMREMGenerator,
@@ -38,6 +39,9 @@ let labelSet: Promise<{ texture: CanvasTexture; aspect: number }[]> | undefined;
 const loadLabels = () => (labelSet ??= Promise.all(LABELS.map((text) => labelTexture(text))));
 
 const damp = (a: number, b: number, k: number) => a + (b - a) * k;
+
+/** Where the key light rests without a mouse, in pointer units (-1..1): high and to the right, in front. */
+const KEY_REST = { x: 0.55, y: 0.27 };
 
 function anchorRect(name: StackAnchor): DOMRect | null {
     return document.querySelector(`[data-stack-anchor="${name}"]`)?.getBoundingClientRect() ?? null;
@@ -99,16 +103,24 @@ function useStudioEnvironment() {
     }, [gl, scene]);
 }
 
-/** A soft round shadow, drawn once: white on transparent, tinted black by its material. */
+/**
+ * A soft round shadow, drawn once as pixels: white, with alpha falling off as
+ * (1 - r²)², full under the object and fading to nothing at the rim. Tinted black by its material.
+ */
 function shadowTexture(): CanvasTexture {
+    const size = 128;
     const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 128;
+    canvas.width = canvas.height = size;
     const ctx = canvas.getContext("2d")!;
-    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-    g.addColorStop(0, "white");
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 128, 128);
+    const image = ctx.createImageData(size, size);
+    for (let y = 0; y < size; y++)
+        for (let x = 0; x < size; x++) {
+            const r = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2) / (size / 2);
+            const i = (y * size + x) * 4;
+            image.data.fill(255, i, i + 3);
+            image.data[i + 3] = Math.round(255 * Math.max(0, 1 - r * r) ** 2);
+        }
+    ctx.putImageData(image, 0, 0);
     return new CanvasTexture(canvas);
 }
 
@@ -134,7 +146,9 @@ export default function StackScene({ tier }: SceneProps) {
     const shadow = useRef<Mesh>(null);
     const key = useRef<SpotLight>(null);
     const fill = useRef<DirectionalLight>(null);
-    const motion = useRef({ explode: 0, active: LABELS.map(() => 0), keyX: 0, keyY: 0 });
+    const keyTarget = useRef<Object3D>(null);
+    const fillTarget = useRef<Object3D>(null);
+    const motion = useRef({ explode: 0, active: LABELS.map(() => 0), keyX: KEY_REST.x, keyY: KEY_REST.y });
 
     const material = useMemo(() => new MeshPhysicalMaterial({ clearcoat: 0.25, clearcoatRoughness: 0.5 }), []);
     const shadowMap = useMemo(shadowTexture, []);
@@ -143,6 +157,12 @@ export default function StackScene({ tier }: SceneProps) {
     const still = tier <= 1;
 
     useStudioEnvironment();
+
+    // Both lights aim at the object's centre, inside the posed group, so they turn with it.
+    useLayoutEffect(() => {
+        key.current!.target = keyTarget.current!;
+        fill.current!.target = fillTarget.current!;
+    }, []);
 
     useLayoutEffect(() => {
         if (!(camera instanceof PerspectiveCamera)) return;
@@ -252,19 +272,17 @@ export default function StackScene({ tier }: SceneProps) {
 
         // One key light, following the pointer; on touch it drifts slowly at full tier and rests otherwise.
         const t = state.clock.elapsedTime;
-        const px = pointer.current.active ? pointer.current.x : tier >= 3 ? 0.4 + Math.sin(t * 0.25) * 0.35 : 0.4;
-        const py = pointer.current.active ? pointer.current.y : 0.3;
+        const px = pointer.current.active ? pointer.current.x : tier >= 3 ? KEY_REST.x + Math.sin(t * 0.25) * 0.35 : KEY_REST.x;
+        const py = pointer.current.active ? pointer.current.y : KEY_REST.y;
         const kl = still ? 1 : 1 - Math.exp(-4 * dt);
         m.keyX = damp(m.keyX, px, kl);
         m.keyY = damp(m.keyY, py, kl);
         if (Math.abs(m.keyX - px) + Math.abs(m.keyY - py) > 0.002) settling = true;
         if (key.current) {
-            const s = fit.scale;
-            key.current.position.set(fit.x + (1.5 + m.keyX * 5) * s, fit.y + (2.6 + m.keyY * 2.4) * s, 6 * s);
+            key.current.position.set(m.keyX * 7, 3.2 + m.keyY * 3, 5);
             key.current.color.copy(c.keyColor);
+            // 40 cd at ~7.5 units with physical falloff, as designed in the prototype; here without falloff.
             key.current.intensity = c.keyIntensity * 0.7;
-            key.current.target.position.set(fit.x, fit.y, 0);
-            key.current.target.updateMatrixWorld();
         }
 
         if (settling && tier < 3) invalidate();
@@ -272,10 +290,13 @@ export default function StackScene({ tier }: SceneProps) {
 
     return (
         <>
-            <spotLight ref={key} angle={0.55} penumbra={0.9} decay={0} />
-            <directionalLight ref={fill} position={[-6, 2, -3]} />
             <group ref={place} visible={false}>
+                {/* The lights turn with the object, so it is lit as designed from every pose. */}
                 <group ref={pose}>
+                    <object3D ref={keyTarget} />
+                    <object3D ref={fillTarget} />
+                    <spotLight ref={key} angle={0.5} penumbra={0.9} decay={0} />
+                    <directionalLight ref={fill} position={[-6, 2, -3]} />
                     {LABELS.map((text, i) => (
                         <group key={text} ref={(g) => void (g && (slabs.current[i] = g))}>
                             <RoundedBox args={[SLAB.w, SLAB.h, SLAB.d]} radius={0.045} smoothness={4} material={material} />
@@ -302,7 +323,7 @@ export default function StackScene({ tier }: SceneProps) {
                             </mesh>
                         </group>
                     ))}
-                    <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} scale={[SLAB.w * 1.7, SLAB.d * 1.9, 1]}>
+                    <mesh ref={shadow} rotation={[-Math.PI / 2, 0, 0]} scale={[SLAB.w * 1.5, SLAB.d * 1.7, 1]}>
                         <planeGeometry />
                         <meshBasicMaterial map={shadowMap} color="black" transparent depthWrite={false} />
                     </mesh>

@@ -5,7 +5,7 @@ import { SectionHeading } from "../components/SectionHeading.tsx";
 import { getProjectsByLayer } from "../lib/projects.ts";
 import { useReveal } from "../motion/useReveal.ts";
 import { ThreeSlot } from "../three/ThreeSlot.tsx";
-import { stackPoster } from "../three/posters.ts";
+import { stackExplodedPoster } from "../three/posters.ts";
 import { setActiveLayer } from "../three/stack.ts";
 
 /**
@@ -57,7 +57,7 @@ export function HowIBuild() {
 
             <div className="mt-12 grid gap-10 md:mt-20 md:grid-cols-12 md:gap-8">
                 <div className="md:sticky md:top-28 md:col-span-5 md:self-start">
-                    <ThreeSlot scene={null} anchor="how" poster={stackPoster} className="how-stack" />
+                    <ThreeSlot scene={null} anchor="how" poster={stackExplodedPoster} className="how-stack" />
                 </div>
 
                 <ol ref={listRef} className="md:col-span-7">
