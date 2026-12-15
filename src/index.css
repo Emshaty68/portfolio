@@ -1,46 +1,66 @@
 @import "@fontsource-variable/mona-sans/standard.css";
+@import "@fontsource/instrument-serif/latin-400.css";
+@import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "tailwindcss";
+@import "./theme/tokens.css";
+@import "./motion/enter.css";
+
+/* Emshaty Mono: Monaspace Neon subset and renamed (OFL Reserved Font Name);
+   see src/theme/fonts/emshaty-mono-OFL.txt and scripts/fonts/subset-mono.py. */
+@font-face {
+    font-family: "Emshaty Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("./theme/fonts/emshaty-mono-latin-400.woff2") format("woff2");
+}
 
 /* ---------------------------------------------------------------------------
-   Design tokens
-   Paper and graphite with a single cobalt accent. One variable typeface
-   (Mona Sans): its width axis carries the headlines, its normal width the text.
+   Design tokens live in src/theme/tokens.css ("Studio Hours": dark by
+   default, light when data-theme="light"). Tailwind's default palette is
+   removed; the utilities below point at the token variables, so bg-bg,
+   text-ink, border-rule and the rest follow the theme.
    --------------------------------------------------------------------------- */
 @theme {
-    --color-paper: #f4f5f1;
-    --color-paper-2: #e9ebe5;
-    --color-surface: #ffffff;
-    --color-ink: #17191c;
-    --color-ink-2: #474c54;
-    --color-ink-3: #686e77;
-    --color-rule: #d8dbd3;
-    --color-accent: #2a44c9;
-    --color-accent-ink: #1e33a0;
-    --color-accent-soft: #e2e6f8;
-    --color-danger: #a3261c;
-    --color-success: #1d6b45;
-
-    --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
-
-    --radius-sm: 6px;
-    --radius-md: 10px;
-    --radius-lg: 16px;
-
-    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --color-*: initial;
 }
+
+@theme reference {
+    --color-bg: var(--color-bg);
+    --color-bg-raised: var(--color-bg-raised);
+    --color-surface: var(--color-surface);
+    --color-ink: var(--color-ink);
+    --color-ink-2: var(--color-ink-2);
+    --color-ink-3: var(--color-ink-3);
+    --color-rule: var(--color-rule);
+    --color-control: var(--color-control);
+    --color-accent: var(--color-accent);
+    --color-accent-ink: var(--color-accent-ink);
+    --color-on-accent: var(--color-on-accent);
+    --color-danger: var(--color-danger);
+    --color-success: var(--color-success);
+
+    --font-sans: var(--font-sans);
+    --font-serif: var(--font-serif);
+    --font-mono: var(--font-mono);
+
+    --ease-out-quint: var(--ease-out-quint);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 @layer base {
     html {
-        color-scheme: light;
         scroll-behavior: smooth;
         -webkit-text-size-adjust: 100%;
     }
 
     body {
-        background: var(--color-paper);
+        background: var(--color-bg);
         color: var(--color-ink);
         font-family: var(--font-sans);
-        font-size: 1.0625rem;
+        font-size: var(--text-body);
         line-height: 1.6;
         font-weight: 400;
         font-stretch: 100%;
@@ -51,7 +71,7 @@
 
     ::selection {
         background: var(--color-accent);
-        color: #fff;
+        color: var(--color-on-accent);
     }
 
     :focus-visible {
@@ -166,7 +186,7 @@
 
     /* Screenshot mat: a quiet frame that lets loud product imagery sit on the page */
     .frame {
-        background: var(--color-paper-2);
+        background: var(--color-bg-raised);
         border-radius: var(--radius-lg);
         padding: clamp(0.625rem, 1.6vw, 1.25rem);
         overflow: hidden;
@@ -176,8 +196,8 @@
         width: 100%;
         border-radius: var(--radius-sm);
         box-shadow:
-            0 0 0 1px rgb(23 25 28 / 0.06),
-            0 12px 32px -18px rgb(23 25 28 / 0.35);
+            0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+            0 12px 32px -18px var(--shadow-color);
         transition: transform 0.6s var(--ease-out-quint);
     }
     a:hover .frame img,
@@ -187,46 +207,715 @@
 }
 
 /* ---------------------------------------------------------------------------
-   The one orchestrated moment: the hero assembles on first load.
+   Studio Hours type: Instrument Serif for one accent word per heading and for
+   case-study titles; Monaspace Neon for metadata (14 px minimum).
    --------------------------------------------------------------------------- */
-@keyframes rise {
-    from {
-        opacity: 0;
-        transform: translateY(0.35em);
+@layer components {
+    .t-serif {
+        font-family: var(--font-serif);
+        font-weight: 400;
+        font-stretch: 100%;
+        letter-spacing: -0.01em;
     }
-    to {
-        opacity: 1;
-        transform: none;
+
+    .t-meta {
+        font-family: var(--font-mono);
+        font-size: var(--text-meta);
+        line-height: 1.4;
+        letter-spacing: var(--tracking-meta);
+    }
+
+    /* The theme switch, drawn as a light switch. */
+    .theme-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        min-height: 2.75rem;
+        padding-inline: 0.25rem;
+        color: var(--color-ink-2);
+        cursor: pointer;
+        transition: color var(--dur-fast);
+    }
+    .theme-switch:hover {
+        color: var(--color-ink);
+    }
+    .theme-switch-track {
+        position: relative;
+        width: 2.25rem;
+        height: 1.25rem;
+        border: 1px solid var(--color-control);
+        border-radius: var(--radius-pill);
+    }
+    .theme-switch-knob {
+        position: absolute;
+        top: 50%;
+        left: 0.2rem;
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 50%;
+        translate: 0 -50%;
+        background: var(--color-accent);
+        /* After hours the knob glows like the tungsten key light. */
+        box-shadow: 0 0 0.6rem 0.1rem color-mix(in srgb, var(--color-accent) 55%, transparent);
+        transition: left var(--dur-base) var(--ease-out-quint);
+    }
+    .theme-switch[aria-pressed="true"] .theme-switch-knob {
+        left: calc(100% - 0.95rem);
+        box-shadow: none;
     }
 }
 
-@keyframes draw {
+/* Theme switch: no cross-fade; the new state is revealed by a circle growing
+   from the switch (src/theme/theme.ts). */
+html.theme-vt::view-transition-old(root),
+html.theme-vt::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+html.theme-vt::view-transition-new(root) {
+    z-index: 1;
+}
+
+/* W-04: the cover and title morph between a plate and its case study
+   (src/motion/viewTransition.ts). The theme switch turns the names off, so
+   its reveal stays one circle over the whole page. */
+html.theme-vt .vt-morph {
+    view-transition-name: none !important;
+}
+html:not(.theme-vt)::view-transition-group(*) {
+    animation-duration: 550ms;
+    animation-timing-function: var(--ease-out-quint);
+}
+/* The header holds still above the morph, as it does above the page. */
+.site-header {
+    view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+    z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   3D island (src/three/). The poster holds the slot's size, so the scene's
+   arrival never shifts layout; the canvas fades in over it after its first
+   frame.
+   --------------------------------------------------------------------------- */
+.three-slot {
+    position: relative;
+    overflow: hidden;
+}
+.three-slot-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+[data-theme="light"] .three-slot-poster[data-poster-theme="dark"],
+:root:not([data-theme="light"]) .three-slot-poster[data-poster-theme="light"] {
+    display: none;
+}
+.three-slot-stage {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out-quint);
+}
+.three-slot[data-live] .three-slot-stage {
+    opacity: 1;
+}
+.three-slot[data-live] .three-slot-poster {
+    opacity: 0;
+}
+
+/* The home page's Stack: one canvas fixed behind the content, drawing into
+   the anchor slot on screen (src/three/StackStage.tsx). Hidden, not just
+   paused, when no anchor is near, so a paused frame never lingers. */
+.stack-stage {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    visibility: hidden;
+}
+.stack-stage[data-shown] {
+    visibility: visible;
+}
+html[data-stack-live] .stack-stage .three-slot-stage {
+    opacity: 1;
+}
+html[data-stack-live] [data-stack-anchor] .three-slot-poster {
+    opacity: 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Home: 01 Hero. The wordmark is sized to the width of its container (cqi),
+   so "Emshaty" spans the measure at every width without overflowing.
+   --------------------------------------------------------------------------- */
+@layer components {
+    .hero {
+        display: grid;
+        grid-template-rows: 1fr auto;
+        min-height: calc(100svh - 4.5rem);
+        padding-bottom: 1.5rem;
+    }
+    .hero-top {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        padding-top: clamp(1.5rem, 6vh, 5rem);
+    }
+    .hero-copy {
+        display: grid;
+        gap: 1.75rem;
+        max-width: 36rem;
+        align-content: start;
+    }
+    .hero-statement {
+        font-size: clamp(1.375rem, 2.3vw, 2.125rem);
+        font-weight: 450;
+        line-height: 1.28;
+        letter-spacing: -0.015em;
+        text-wrap: pretty;
+    }
+    .hero-statement em {
+        font-size: 1.1em;
+    }
+    /* On narrow screens the Stack stays smaller than the wordmark, so the
+       wordmark remains the LCP element (e2e/home.spec.ts checks it). */
+    .hero-stack {
+        aspect-ratio: 1078 / 860;
+        width: min(45%, 11rem);
+        align-self: flex-end;
+        margin-top: auto;
+    }
+    .hero-title {
+        display: grid;
+        gap: 1rem;
+        margin-top: clamp(1.5rem, 5vh, 3.5rem);
+        container-type: inline-size;
+        /* "Emshaty" measures 4.37em from its optical left edge; 22.5cqi leaves a
+           sliver of air. A wider fallback font is clipped, never scrolled. */
+        --wordmark-fit: 22.5cqi;
+        overflow-x: clip;
+        font-weight: inherit;
+    }
+    .hero-wordmark {
+        display: block;
+        font-size: var(--wordmark-fit);
+        font-weight: 620;
+        font-stretch: var(--stretch-wordmark);
+        letter-spacing: var(--tracking-wordmark);
+        line-height: 0.8;
+        margin-left: -0.045em;
+        padding-bottom: 0.17em; /* clears the descender of the y above the rule */
+        white-space: nowrap;
+    }
+    .hero-role {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-top: 1px solid var(--color-rule);
+        padding-top: 0.9rem;
+        color: var(--color-ink-2);
+    }
+
+    @media (min-width: 48rem) {
+        .hero-top {
+            display: grid;
+            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+            align-items: center;
+        }
+        .hero-stack {
+            width: 100%;
+            max-width: 34rem;
+            justify-self: end;
+            margin-top: 0;
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Home: sections
+   --------------------------------------------------------------------------- */
+@layer components {
+    .section-pad {
+        padding-block: calc(var(--space-section) * 0.5);
+    }
+    .section-accent {
+        font-size: 1.12em;
+        line-height: 0.9;
+        letter-spacing: 0;
+    }
+
+    /* 03 How I build: the Stack pinned beside the layer rows */
+    .how-stack {
+        aspect-ratio: 1078 / 860;
+        width: min(70%, 20rem);
+    }
+    .how-row {
+        display: grid;
+        grid-template-columns: 3rem 1fr;
+        gap: 1rem;
+        padding-block: 1.75rem 2.5rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .how-row:last-child {
+        border-bottom: 1px solid var(--color-rule);
+    }
+    .how-index {
+        color: var(--color-ink-3);
+    }
+    /* The row being read: its number takes the accent, as its slab lights in the Stack. */
+    .how-row[data-active] .how-index {
+        color: var(--color-accent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .how-index {
+            transition: color var(--dur-base) var(--ease-out-quint);
+        }
+    }
+    @media (min-width: 48rem) {
+        .how-stack {
+            width: 100%;
+        }
+        .how-row {
+            grid-template-columns: 4rem 1fr;
+            padding-block: 2rem 3.5rem;
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   02 Work: the light table (W-01). Each featured project is a plate: its
+   screenshot lit by the studio's key light where the pointer is (--light-x/y,
+   src/motion/usePointerLight.ts), beside its index and serif title. The rest
+   are a typographic index, deliberately the opposite density.
+   --------------------------------------------------------------------------- */
+@layer components {
+    .plate {
+        position: relative;
+        display: grid;
+        gap: 1.75rem;
+    }
+    .plate-media {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: 0;
+        padding: clamp(0.625rem, 1.6vw, 1.25rem);
+        border-radius: var(--radius-lg);
+        background: var(--color-bg-raised);
+        transition:
+            --light-x 700ms var(--ease-out-quint),
+            --light-y 700ms var(--ease-out-quint);
+    }
+    .plate-media img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: var(--radius-sm);
+        box-shadow:
+            0 0 0 1px color-mix(in srgb, var(--color-ink) 6%, transparent),
+            0 12px 32px -18px var(--shadow-color);
+    }
+    /* The key light's hot spot, shown while the pointer is on the plate. */
+    .plate-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: radial-gradient(
+            circle at var(--light-x) var(--light-y),
+            color-mix(in srgb, var(--key-light-color) 55%, transparent),
+            transparent 60%
+        );
+        mix-blend-mode: soft-light;
+        opacity: 0;
+        transition: opacity var(--dur-base) var(--ease-out-quint);
+    }
+    .plate:hover .plate-media::after {
+        opacity: 1;
+    }
+    .plate-text {
+        display: grid;
+        gap: 1.25rem;
+        align-content: end;
+    }
+    .plate-title {
+        font-size: clamp(3rem, 6vw, 5.5rem);
+        line-height: 0.95;
+        width: fit-content;
+    }
+    /* The title's link covers the whole plate. */
+    .plate-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+    }
+    .plate-external {
+        position: relative;
+        z-index: 3;
+    }
+    .plate-facts {
+        display: grid;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        gap: 0.375rem 1rem;
+    }
+    .plate-cue {
+        font-weight: 520;
+        color: var(--color-accent);
+    }
+    .plate-cue::after {
+        content: " \2192";
+        display: inline-block;
+        transition: translate var(--dur-base) var(--ease-out-quint);
+    }
+    .plate:hover .plate-cue::after {
+        translate: 0.3rem 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .plate-media img {
+            transition: scale 900ms var(--ease-out-quint);
+        }
+        .plate:hover .plate-media img {
+            scale: 1.012;
+        }
+    }
+    /* Phones: the screenshot runs edge to edge, a plate rather than a card. */
+    @media (max-width: 47.99rem) {
+        .plate-media {
+            margin-inline: calc(-1 * clamp(1.25rem, 4vw, 3rem));
+            border-radius: 0;
+        }
+    }
+    /* Tablets: still stacked, with the text held to a readable measure. */
+    @media (min-width: 48rem) {
+        .plate-text {
+            max-width: 36rem;
+        }
+    }
+    /* Side by side once the text column can hold the layer strip's six
+       labels (22rem) next to a screenshot that still dominates. */
+    @media (min-width: 64rem) {
+        .plate {
+            grid-template-columns: minmax(0, 8fr) minmax(22rem, 4fr);
+            gap: clamp(2rem, 4vw, 4rem);
+            align-items: end;
+        }
+        .plate-text {
+            max-width: none;
+        }
+        .plate[data-reverse] {
+            grid-template-columns: minmax(22rem, 4fr) minmax(0, 8fr);
+        }
+        .plate[data-reverse] .plate-media {
+            order: 2;
+        }
+    }
+
+    .index-row {
+        position: relative;
+        display: grid;
+        grid-template-columns: 2.5rem minmax(0, 1fr);
+        gap: 0.75rem 1rem;
+        padding-block: 1.5rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .index-row > :nth-child(n + 3) {
+        grid-column: 2;
+    }
+    .index-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+    }
+    @media (min-width: 48rem) {
+        .index-row {
+            grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 4fr);
+            grid-template-rows: auto 1fr;
+            column-gap: 2rem;
+            align-items: baseline;
+            padding-block: 1.75rem;
+        }
+        .index-row > :nth-child(3) {
+            grid-column: 3;
+        }
+        .index-row > :nth-child(4) {
+            grid-column: 3;
+            grid-row: 2;
+            align-self: start;
+        }
+        .index-row > :nth-child(-n + 2) {
+            grid-row: span 2;
+        }
+    }
+    /* The live-site link gets its own column once there is room for the
+       longest address; it keeps that width even when a column is squeezed. */
+    @media (min-width: 64rem) {
+        .index-row {
+            grid-template-columns: 3rem minmax(0, 5fr) minmax(0, 4fr) minmax(max-content, 2fr);
+            grid-template-rows: auto;
+        }
+        .index-row > :nth-child(4) {
+            grid-column: 4;
+            grid-row: 1;
+        }
+        .index-row > :nth-child(-n + 2) {
+            grid-row: auto;
+        }
+    }
+}
+
+/* The layer strip: one line of the application's layers. Under 26rem the
+   six labels no longer fit side by side, so it folds into rows of three. */
+@layer components {
+    .layer-strip {
+        display: grid;
+        grid-template-columns: repeat(var(--layers), minmax(0, 1fr));
+    }
+    @media (max-width: 25.99rem) {
+        .layer-strip {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            row-gap: 0.875rem;
+        }
+    }
+}
+
+/* ---------------------------------------------------------------------------
+   Case study (W-03): the project's name in the serif at display size, the
+   cover across the measure, then the facts beside the text.
+   --------------------------------------------------------------------------- */
+@layer components {
+    /* Display type's line box can reach over the link above it. */
+    .case-back {
+        position: relative;
+        z-index: 1;
+    }
+    .case-title {
+        width: fit-content;
+        max-width: 100%;
+        margin-top: 0.75rem;
+        margin-inline-start: -0.04em;
+        font-size: clamp(4rem, 15vw, 13rem);
+        line-height: 0.9;
+        letter-spacing: -0.01em;
+        overflow-wrap: break-word;
+    }
+    .case-summary {
+        margin-top: 1.5rem;
+        max-width: 30ch;
+        color: var(--color-ink-2);
+    }
+    .case-body {
+        display: grid;
+        gap: 3.5rem;
+    }
+    .case-facts {
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+        align-self: start;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+        max-width: 42rem;
+        color: var(--color-ink-2);
+    }
+    .case-text section {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .case-list li {
+        display: grid;
+        grid-template-columns: 1.5rem minmax(0, 1fr);
+    }
+    .case-list li::before {
+        content: "\2014";
+        color: var(--color-ink-3);
+    }
+    .case-next {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--color-rule);
+    }
+    .case-next-title {
+        font-size: clamp(3rem, 9vw, 7.5rem);
+        line-height: 0.95;
+    }
+    @media (min-width: 64rem) {
+        .case-body {
+            grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+            gap: clamp(2rem, 5vw, 6rem);
+        }
+        .case-facts {
+            position: sticky;
+            top: 7rem; /* below the sticky header (4.5rem) */
+        }
+    }
+}
+
+/* 04 About: the portrait under the studio's key light. --light-x/y move with
+   the pointer (src/motion/usePointerLight.ts); registered so they ease. */
+@property --light-x {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 24%;
+}
+@property --light-y {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 18%;
+}
+@layer components {
+    .portrait {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        margin: 0;
+        width: 100%;
+        max-width: 30rem;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius-lg);
+        background: var(--color-bg-raised);
+        transition:
+            --light-x 700ms var(--ease-out-quint),
+            --light-y 700ms var(--ease-out-quint);
+    }
+    .portrait img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 15%;
+        filter: var(--portrait-filter);
+        transition: filter var(--dur-theme);
+    }
+    /* The key light: the theme's gradient, blended into the photo. */
+    .portrait::before,
+    .portrait::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+    }
+    .portrait::before {
+        background: var(--portrait-light);
+        mix-blend-mode: var(--portrait-blend);
+    }
+    /* Its hot spot, which follows the pointer. */
+    .portrait::after {
+        background: radial-gradient(
+            circle at var(--light-x) var(--light-y),
+            color-mix(in srgb, var(--key-light-color) 32%, transparent),
+            transparent 58%
+        );
+        mix-blend-mode: soft-light;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        @supports (animation-timeline: view()) {
+            .portrait img {
+                scale: 1.08;
+                animation: portrait-drift linear both;
+                animation-timeline: view();
+            }
+        }
+    }
+}
+@keyframes portrait-drift {
     from {
-        transform: scaleX(0);
+        translate: 0 -3%;
     }
     to {
+        translate: 0 3%;
+    }
+}
+
+@layer components {
+    /* 05 Contact: the address is the finale */
+    /* Sized to its column: the address (16.5em wide) stays on one line
+       wherever it fits, and breaks only where a column can't hold it. */
+    .contact-wrap {
+        container-type: inline-size;
+    }
+    .contact-email {
+        font-size: clamp(1.125rem, 5.9cqi, 4.75rem);
+        font-weight: 560;
+        font-stretch: var(--stretch-display);
+        letter-spacing: -0.035em;
+        line-height: 1.05;
+        overflow-wrap: anywhere;
+    }
+    .contact-email a {
+        color: var(--color-ink);
+        text-decoration: underline;
+        text-decoration-color: var(--color-accent);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.14em;
+        transition: color var(--dur-fast);
+    }
+    .contact-email a:hover {
+        color: var(--color-accent);
+    }
+}
+
+@layer components {
+    /* Header */
+    .header-wordmark {
+        font-size: 1.375rem;
+        font-weight: 620;
+        font-stretch: var(--stretch-wordmark);
+        letter-spacing: var(--tracking-wordmark);
+        line-height: 1;
+        color: var(--color-ink);
+    }
+    .nav-link {
+        position: relative;
+        padding-block: 0.5rem;
+        transition: color var(--dur-fast);
+    }
+    .nav-link:hover,
+    .nav-link[aria-current] {
+        color: var(--color-ink);
+    }
+    /* The current section: a short accent rule under the link. */
+    .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 2px;
+        border-radius: 1px;
+        background: var(--color-accent);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform var(--dur-base) var(--ease-out-quint);
+    }
+    .nav-link[aria-current]::after {
         transform: scaleX(1);
     }
-}
-
-@keyframes appear {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-.hero-rise {
-    animation: rise 0.9s var(--ease-out-quint) both;
-}
-
-.hero-draw {
-    transform-origin: left center;
-    animation: draw 1.1s var(--ease-out-quint) both;
-}
-
-.hero-appear {
-    animation: appear 0.6s ease-out both;
 }

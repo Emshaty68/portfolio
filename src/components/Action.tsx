@@ -7,7 +7,7 @@ const base =
     "inline-flex items-center justify-center gap-2 rounded-[var(--radius-md)] font-[550] text-[0.9375rem] leading-none whitespace-nowrap transition-[background-color,color,border-color,box-shadow] duration-200 select-none";
 
 const variants: Record<Variant, string> = {
-    primary: "h-12 px-5 bg-ink text-paper hover:bg-accent",
+    primary: "h-12 px-5 bg-ink text-bg hover:bg-accent hover:text-on-accent",
     secondary: "h-12 px-5 border border-ink/25 text-ink hover:border-ink hover:bg-surface",
     quiet: "h-10 px-0 text-ink underline decoration-ink/30 underline-offset-[0.3em] hover:decoration-ink",
 };

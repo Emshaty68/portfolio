@@ -1,9 +1,9 @@
 /* ---------------------------------------------------------------------------
    "Studio Hours" design tokens. Phase 1, task AD-03.
 
-   PREPARED, NOT WIRED: nothing imports this file yet. Phase 2 (F-02) maps
-   these semantic tokens into Tailwind's @theme and removes the old palette
-   in src/index.css.
+   Imported by src/index.css, which maps the colour, font and easing tokens
+   into Tailwind utilities (bg-bg, text-ink, font-serif...). The theme is set
+   on <html data-theme> before first paint by public/theme-init.js.
 
    One rule behind every value: the theme switch changes the LIGHT in the
    studio, not the objects. Dark is "after hours" (a warm tungsten key light on
@@ -32,6 +32,7 @@
     --color-on-accent: #101113; /* text on accent fills */
     --color-danger: #F2958A;
     --color-success: #8FD1A8;
+    --shadow-color: rgb(0 0 0 / 0.5);
 
     /* Atmosphere */
     --vignette: radial-gradient(120% 90% at 70% 30%, transparent 55%, rgb(0 0 0 / 0.28));
@@ -52,6 +53,7 @@
     --key-light-color: #FFDDB0;
     --key-light-intensity: 5.5;
     --fill-light-intensity: 0.25;
+    --fill-light-color: #CFD8FF; /* cool bounce from the window side */
     --env-intensity: 0.6;
     --shadow-opacity: 0.55;
 }
@@ -73,6 +75,7 @@
     --color-on-accent: #FFFFFF;
     --color-danger: #A3261C;
     --color-success: #1D6B45;
+    --shadow-color: rgb(23 25 28 / 0.35);
 
     --vignette: none;
     --grain-opacity: 0.035;
@@ -89,6 +92,7 @@
     --key-light-color: #F4F7FF;
     --key-light-intensity: 3.4;
     --fill-light-intensity: 1.1;
+    --fill-light-color: #E4EAFF;
     --env-intensity: 1.35;
     --shadow-opacity: 0.22;
 }
@@ -97,7 +101,7 @@
 :root {
     --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-    --font-mono: "Monaspace Neon", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --font-mono: "Emshaty Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* Monaspace Neon, subset and renamed */
 
     /* Mona Sans width axis */
     --stretch-wordmark: 118%;
@@ -105,7 +109,7 @@
     --stretch-text: 100%;
 
     /* Fluid scale, ratio ~1.25, plus one editorial size used once per page */
-    --text-editorial: clamp(4.5rem, 20.5vw, 22rem); /* fitted so the 7-letter wordmark spans the measure */
+    /* The editorial size (the hero wordmark) is fitted to its container: .hero-title in index.css */
     --text-display: clamp(3.25rem, 9vw, 8rem);
     --text-h1: clamp(2.5rem, 6vw, 4.75rem);
     --text-h2: clamp(2rem, 4.2vw, 3.25rem);
@@ -113,7 +117,7 @@
     --text-lead: clamp(1.1875rem, 1.6vw, 1.4375rem);
     --text-body: 1.0625rem;
     --text-small: 0.9375rem;
-    --text-meta: 0.875rem; /* Monaspace metadata: 14 px minimum */
+    --text-meta: 0.875rem; /* mono metadata: 14 px minimum */
 
     --tracking-wordmark: -0.035em;
     --tracking-display: -0.03em;

@@ -1,6 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
+  "redirects": [
+    { "source": "/projects", "destination": "/work", "permanent": true },
+    { "source": "/projects/:slug", "destination": "/work/:slug", "permanent": true }
+  ],
+  "rewrites": [{ "source": "/(.*)", "destination": "/spa.html" }],
   "headers": [
     {
       "source": "/(.*)",
