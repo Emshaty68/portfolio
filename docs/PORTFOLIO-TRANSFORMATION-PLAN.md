@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** proposal for review. Nothing in this plan has been implemented. Do not start Phase 1 until the decisions in §0 are approved.
+**Status:** approved with changes on 15 December 2026 (§0). Phase 0 and Phase 1 are in progress. Phase 2 starts after you approve the Phase 1 art direction.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -14,7 +14,7 @@ Conventions used throughout:
 
 ## Contents
 
-0. [Decisions needed before work starts](#0-decisions-needed-before-work-starts)
+0. [Decisions (recorded 15 December 2026)](#0-decisions-recorded-15-december-2026)
 1. [Current state audit](#1-current-state-audit)
 2. [Creative direction](#2-creative-direction)
 3. [Information architecture](#3-information-architecture)
@@ -31,24 +31,42 @@ Conventions used throughout:
 
 ---
 
-## 0. Decisions needed before work starts
+## 0. Decisions (recorded 15 December 2026)
 
-These are the only points I can't settle by investigation. Each has a recommendation, so a "yes" is enough.
+The decisions below are final. They come from your written response of 15 December 2026, and every section after this one has been updated to match.
 
-| # | Decision | Why it matters | Recommendation |
-|---|---|---|---|
-| D1 | **Professional title.** The previous brief asked for "Full stack web developer" and the live site says that. This brief says "Frontend Developer". | It changes the hero, meta tags, OG image, capabilities framing and which projects lead. | **"Frontend developer"** as the title, presented as a frontend specialist who builds interactive, production web applications. Keep the evidence of backend work (Masar: Express.js, MongoDB) in the project and capabilities content, because it is true and differentiating, but stop leading with "full stack". |
-| D2 | **Avatar style:** photoreal skin texture, or sculptural (single material such as clay, ceramic or graphite with real geometry). | Photoreal faces are the riskiest asset in the plan (uncanny valley, texture artefacts, file size). | **Sculptural.** It keeps the resemblance (that lives in the geometry) and drops the riskiest part (skin, eyes and hair texture). It also fits the art direction and is about 5× lighter. A photoreal variant stays possible if the scan quality allows. |
-| D3 | **Avatar method budget:** free only, or up to roughly US$20–60 for one month of a tool. | The method with the best likeness for the effort (KeenTools FaceBuilder) is paid. | **Allow one month of a paid tool**, and only after the free spikes in task 3D-02 show it's needed. |
-| D4 | **React 18 → 19 upgrade.** | Current React Three Fiber (v9) and drei (v10) require React 19. The React 18 lines are the previous majors. | **Upgrade** as an isolated, tested task (F-01). See §4.3. |
-| D5 | **Experiments / Lab section.** | An empty or padded Lab hurts credibility. | **Defer.** Build the route only when there are at least 3 real experiments. The 3D pieces built in this plan can be the first entries. |
+| # | Decision | Outcome |
+|---|---|---|
+| D1 | Professional title | **Fullstack Engineer.** Used in the hero, meta tags, OG image and JSON-LD. The backend evidence (Masar: Express.js, MongoDB) stays in the project and capabilities content. |
+| D2 | Avatar style | Sculptural in principle, but **the avatar is deferred entirely** (see "Scope changes" below). |
+| D3 | Avatar method budget | **Cancelled.** No paid tool and no spikes for now. |
+| D4 | React 18 → 19 | **Approved**, as the isolated task F-01 before any 3D work. |
+| D5 | Lab / experiments | **Deferred** until at least 3 real experiments exist. |
 
-Still open from the previous round (content, not design). These block the content tasks only:
+**Brand and content:**
 
-- Résumé PDF, and confirmation that the FlowCV link (added in the same commit as the malware) is genuinely yours.
-- Public contact email, current availability, and whether the X account is current.
-- Your actual backend responsibilities on Masar and Learn2UX, any login or permissions work, and where you used Supabase or PostgreSQL.
-- Which projects you're building now, and whether they should appear as "in progress".
+| Item | Outcome |
+|---|---|
+| Brand | **Emshaty** is the brand: header wordmark, `<title>`, OG image, favicon. The full name **Mohamed Elemshaty** appears in About and in JSON-LD (`Person.name`, with `alternateName: "Emshaty"`). |
+| Hero | **Emshaty** set large, with **Fullstack Engineer** beneath it. |
+| Hero actions | **Selected work**, **How I build**, **Contact**. |
+| Public email | `mohamed.emshaty68@gmail.com`, shown in Contact. |
+| Links | LinkedIn, GitHub and X are all active and kept. |
+| Availability | "Open to opportunities" until you change it. |
+| Résumé / CV | **Removed from the site entirely.** No header button, no section, no PDF, no FlowCV link. |
+
+**Scope changes:**
+
+- **Avatar (former Phase 6):** deferred. Tasks 3D-01 to 3D-08 and F-06 (GLB pipeline) are deferred. About is built with the existing 2D portrait plus light CSS effects (theme-aware lighting, light sweep, subtle parallax) and is complete without 3D. §6.2 stays as reference for if the avatar is resumed.
+- **WebGL Stack:** in scope as planned. It is procedural in code, with no model files. Tasks F-05, H-01, H-02 and H-03 stay.
+- **Knock-on simplification:** with no GLB files, the site needs no KTX2 or Meshopt decoders, so the CSP needs **no** `'wasm-unsafe-eval'` and no blob workers (§4.7).
+
+**Still open.** These don't block Phases 1–2 and are needed in Phase 3 (C-02):
+
+- Your backend responsibilities on Masar and Learn2UX.
+- Any login or permissions work.
+- Where you used Supabase or PostgreSQL.
+- Projects you're building now.
 
 ---
 
@@ -97,7 +115,7 @@ Still open from the previous round (content, not design). These block the conten
 ### 1.4 Constraints discovered
 
 - **React 18.3** limits us to the previous 3D library majors unless we upgrade (D4).
-- **The CSP** blocks inline scripts (which affects a pre-paint theme script) and WebAssembly compilation (which affects the KTX2 and Meshopt decoders). Both need deliberate CSP changes (task F-07).
+- **The CSP** blocks inline scripts, which affects a pre-paint theme script; this is solved with an external file (task F-07). With the avatar deferred there are no GLB files, so the WebAssembly decoders that would have needed a CSP change are no longer required.
 - **No CI** in the repository. Performance and visual budgets need a home (task Q-01).
 
 ---
@@ -125,9 +143,9 @@ One physical idea carries the whole identity: **the site is a studio, and the th
 - **Dark (default), "after hours":** a graphite studio lit by a single warm key light, with deep shadows, satin materials and rim light on edges. You work here at night.
 - **Light, "daylight":** the same studio and the same objects, now under soft, cool, diffuse daylight. Materials read as matte ceramic and paper, shadows soften and spread, and the palette opens up.
 
-Switching theme is not a colour inversion: it is **turning the lights on**. The objects stay; the lighting, materials and the avatar's glasses change. It is also the cleanest justification for the sunglasses/prescription-glasses idea: sunglasses after hours is a self-aware wink, and real glasses in daylight are the honest working version.
+Switching theme is not a colour inversion: it is **turning the lights on**. The objects stay; the lighting and materials change. (If the avatar is resumed later, the same idea explains its glasses: sunglasses after hours, prescription glasses in daylight.)
 
-It keeps A's precision (the layer motif, rules, metadata) and B's editorial typography and compositions. It takes C's idea of physical light and objects but confines real-time 3D to **two places where it earns its cost**: the hero object and the avatar.
+It keeps A's precision (the layer motif, rules, metadata) and B's editorial typography and compositions. It takes C's idea of physical light and objects but confines real-time 3D to **one object that earns its cost**: the hero Stack, which reappears as the diagram in How I build.
 
 ### 2.3 Art direction principles
 
@@ -136,6 +154,12 @@ It keeps A's precision (the layer motif, rules, metadata) and B's editorial typo
 3. **Editorial pacing.** Each section has its own composition: no two adjacent sections share a grid. Content density alternates (dense list, quiet statement, image-led spread).
 4. **Real work at real size.** Project imagery is large, legible and in motion where there's a real flow to show. No decorative mockup devices (floating phones, tilted laptops).
 5. **Restraint as a feature.** Most of the page is still type, rules and space. The 3D is rare enough to be noticed.
+
+### 2.3a Brand
+
+- **Wordmark: "Emshaty"**, set in Mona Sans at a wide stretch (about 118%), semibold, slightly tightened tracking. The same wordmark is used for the header, the favicon (an "E" monogram cut from the wordmark), the OG image and the hero.
+- **Full name** "Mohamed Elemshaty" appears in About and in structured data. It doesn't compete with the wordmark.
+- **Title line:** "Fullstack Engineer", set in Monaspace beneath the wordmark in the hero, so the role reads as a precise label rather than a slogan.
 
 ### 2.4 Colour system
 
@@ -199,7 +223,7 @@ Rationale:
   - Light: matte ceramic with soft contact shadows and no emissive edge.
   - Both themes come from one material whose parameters (roughness, colour, emissive, environment intensity) animate when the theme changes.
 - **Lighting:** procedural environment (drei `Lightformer`s, no HDR download), one key light and one fill. Contact shadows are baked or `ContactShadows`, with no real-time shadow maps on mobile.
-- **Avatar:** sculptural head in the same material family (§6) in a portrait niche in About. It is lit by the same key light and wears sunglasses in dark mode and prescription glasses in light mode.
+- **Avatar:** deferred (§0). About uses the 2D portrait with CSS lighting that follows the theme: a warm, low key light from the side in dark mode and soft daylight in light mode, plus a light sweep on hover and a subtle parallax that is turned off under reduced motion.
 - **Everything else** (project hover light sweeps, grain, vignette) is CSS or SVG, not WebGL.
 
 ### 2.9 Theme behaviour
@@ -209,11 +233,11 @@ Rationale:
 - The toggle is a labelled button (`aria-pressed`) in the header, drawn as a small light switch.
 - The transition is a View Transition **circular reveal from the switch**, like light spreading from a lamp. 3D materials interpolate over the same 600 ms. Without View Transitions support, the swap happens instantly.
 - **Theme-specific assets:**
-  - Glasses on the avatar.
-  - 3D materials and lighting.
+  - 3D materials and lighting (the Stack).
+  - CSS lighting treatment of the About portrait.
   - OG image variants (dark is used for link previews).
   - Favicon via SVG `prefers-color-scheme`.
-  - Fallback poster images for every 3D scene in both themes.
+  - Fallback poster images of the Stack in both themes.
   - Optionally a second portrait photo shot in evening light.
 
 ---
@@ -231,7 +255,7 @@ Rationale:
 | Technical Skills | Merge into **How I build** | A skills list is the generic part; the layers diagram is the differentiated version. |
 | Professional Experience | Merge into About | As above. |
 | Experiments / Playground | Defer (D5) | No real experiments exist yet. |
-| Contact | Keep, merged with **Résumé** as the finale | Both answer "what do I do next?", and two consecutive CTA sections dilute each other. The résumé also stays one click away in the header. |
+| Contact | Keep, as the finale | The résumé is removed from the site (§0), so Contact is the one closing action. |
 
 ### 3.2 Proposed structure
 
@@ -240,8 +264,8 @@ Rationale:
   01 Hero               headline + title + actions + The Stack (3D)
   02 Work               3 featured case-study plates + index list of the rest
   03 How I build        layers diagram (The Stack, exploded) + capabilities per layer
-  04 About              statement, bio, avatar niche (3D), experience timeline
-  05 Contact            availability, email, social, résumé download/open
+  04 About              statement, bio, portrait (2D, theme-lit), experience timeline
+  05 Contact            availability, email, social
 /work                   Full project index (filter by type), replaces /projects
 /work/:slug             Case study
 /lab                    Later (D5)
@@ -249,8 +273,8 @@ Rationale:
 
 - **Route rename:** `/projects` → `/work`, with permanent redirects from the old URLs in both `vercel.json` and the router. The live URLs have been public since December, so the redirects are not optional.
 - **Recruiter fast path:**
-  - The header always shows "Résumé".
-  - The hero's three actions are Selected work, Résumé, Contact.
+  - The header shows the Emshaty wordmark, the section links, and the theme switch.
+  - The hero's three actions are Selected work, How I build, Contact.
   - All content is in HTML (§4.6), readable with WebGL off.
   - The case-study meta block (role, stack, timeline, links) sits above the fold of every case study.
 
@@ -258,11 +282,11 @@ Rationale:
 
 | Section | Composition |
 |---|---|
-| Hero | Full-viewport. The headline is set across columns 1–9 at editorial scale, with the Stack on the right two-fifths on desktop and behind the type at 35% scale on mobile. Actions and title sit on a hairline baseline. |
+| Hero | Full-viewport. **Emshaty** at editorial scale across columns 1–9, **Fullstack Engineer** beneath it in Monaspace, then one statement line. The Stack sits on the right two-fifths on desktop and behind the type at 35% scale on mobile. The three actions sit on a hairline baseline. |
 | Work | "Light table": each featured project is a large plate (screenshot or muted video loop) with a light sweep on hover, plus a Monaspace index and the layer strip. The remaining projects are a dense typographic index (rows), deliberately the opposite density. |
 | How I build | Sticky split: the exploded Stack pinned on the left, layer rows scrolling on the right. The active layer lights up on the object. |
-| About | Editorial spread: a large Instrument Serif statement, then the bio column with the avatar niche set into the text column, then the experience timeline. |
-| Contact | Quiet finale: an oversized email (or LinkedIn) as the dominant typographic object, and résumé actions as the only filled buttons. The footer is minimal. |
+| About | Editorial spread: a large Instrument Serif statement, then the bio column with the theme-lit portrait set into the text column, then the experience timeline. |
+| Contact | Quiet finale: the email address `mohamed.emshaty68@gmail.com` as the dominant typographic object, availability, and social links. The footer is minimal. |
 | Case study | Cover with the project title in Instrument Serif at display scale and the morphing cover image, then a meta block, narrative sections (only those with evidence), a gallery, and next project. |
 
 ---
@@ -273,7 +297,7 @@ Rationale:
 
 1. **Progressive enhancement:** HTML first, then CSS, then motion, then WebGL. Each layer is optional. With JS off, the site is readable; with WebGL off, it is complete.
 2. **3D is a lazy island:** never in the initial bundle, never blocking Largest Contentful Paint, loaded only when capable, visible and idle.
-3. **One canvas, many views:** a single WebGL context renders both the hero and avatar scenes through drei `<View>`, which avoids multiple contexts (and the memory and context-loss risk on iOS).
+3. **One canvas, many views:** a single WebGL context renders the Stack in both the hero and How I build through drei `<View>`, which avoids multiple contexts (and the memory and context-loss risk on iOS). An avatar view could be added later without a second context.
 4. **Content drives visuals:** the Stack's labels come from `capabilities.ts`, and the work plates from `projects.ts`. Adding a project still means adding one entry.
 5. **Keep the existing stack:** Vite, React Router library mode, Tailwind 4 and the static-pages plugin stay. No framework migration.
 
@@ -290,15 +314,12 @@ src/
     materials.ts    theme-aware material params (dark/light), interpolation
     scenes/
       StackScene.tsx    procedural slabs, labels, scroll-driven explode
-      HeadScene.tsx     GLB head, glasses swap, idle turn, drag/pointer orbit
-    loaders.ts      GLTFLoader + MeshoptDecoder + KTX2Loader (self-hosted transcoder)
   components/
     ThreeSlot.tsx   placeholder that reserves layout, shows the poster image,
                     and mounts a <View> when the 3D tier allows it
 public/
-  models/head.glb           Meshopt geometry + KTX2 textures, glasses as named nodes
-  basis/                    KTX2 (Basis) transcoder, self-hosted for the CSP
-  images/3d/                poster renders: stack-{dark,light}.webp, head-{dark,light}.webp
+  theme-init.js             pre-paint theme script (external, so the CSP stays strict)
+  images/3d/                poster renders: stack-{dark,light}.webp
 ```
 
 ### 4.3 Dependencies
@@ -308,9 +329,8 @@ public/
 | `react`, `react-dom` | 18.3 → **19.x** | ~0 | Required by R3F 9 and drei 10, whose peer dependencies are `react ^19` (fact, npm registry). React Router 7 supports 19. |
 | `three` | 0.187 (current) | ~150–170 KB in the lazy chunk, depending on imports | Renderer. **WebGLRenderer**, not WebGPU: see §5. |
 | `@react-three/fiber` | 9.x | ~45 KB, lazy | Declarative scenes in React, sharing state with the theme and router. |
-| `@react-three/drei` | 10.x, tree-shaken | ~20–40 KB, lazy, depending on helpers | `View`, `useGLTF`, `Lightformer`/`Environment`, `ContactShadows`, `PerformanceMonitor`, `AdaptiveDpr`, `RoundedBox`, `Text`. |
+| `@react-three/drei` | 10.x, tree-shaken | ~20–40 KB, lazy, depending on helpers | `View`, `Lightformer`/`Environment`, `ContactShadows`, `PerformanceMonitor`, `AdaptiveDpr`, `RoundedBox`, `Text`. |
 | `gsap` (+ `@gsap/react`) | 3.15 | ~25 KB core + ~12 KB ScrollTrigger + ~5 KB SplitText, initial or near-initial | Scroll choreography synced with 3D, SplitText line reveals, timelines. |
-| `@gltf-transform/cli` | 4.5, **dev tool only**, run with `npx` | 0 runtime | Asset optimisation. |
 
 The pairing facts are from the npm registry on 14 Dec 2026:
 
@@ -328,7 +348,7 @@ The pairing facts are from the npm registry on 14 Dec 2026:
 |---|---|---|
 | **0 (static)** | No WebGL2, `prefers-reduced-data`/Save-Data, the `?static` URL flag, or a failed load | Poster images (per theme), CSS-only effects. No 3D download. |
 | **1 (still)** | `prefers-reduced-motion: reduce` | 3D renders once per theme change; no idle rotation, no scroll-driven explode, no cursor light. |
-| **2 (lite)** | Coarse pointer, or `deviceMemory ≤ 4`, or `PerformanceMonitor` reports a decline | DPR capped at 1.25, no contact shadows, avatar texture at 1K, `frameloop="demand"`. |
+| **2 (lite)** | Coarse pointer, or `deviceMemory ≤ 4`, or `PerformanceMonitor` reports a decline | DPR capped at 1.25, no contact shadows, `frameloop="demand"`. |
 | **3 (full)** | Everything else | DPR up to 2, full materials. Renders only while a view is on screen. |
 
 The tier is computed once, can be lowered at runtime by `PerformanceMonitor`, and is never raised mid-session.
@@ -339,9 +359,8 @@ The tier is computed once, can be lowered at runtime by `PerformanceMonitor`, an
 2. The `ThreeSlot` placeholders show the theme's poster image at the final size, so there is no layout shift (CLS 0).
 3. After the `load` event, on `requestIdleCallback` (with a timeout), and only if the tier is ≥ 1, `import('./three/Stage')` loads.
 4. Hero scene: procedural, no fetch, so it appears as soon as the chunk evaluates, cross-fading over the poster.
-5. Head GLB: fetched only when About comes within one viewport (IntersectionObserver). The poster stays until the model is decoded.
-6. On theme change, materials interpolate; nothing is refetched, because both glasses live in the same GLB.
-7. Offscreen views stop rendering. On route change the canvas persists, but scenes unmount and dispose their geometries and textures.
+5. On theme change, materials interpolate; nothing is refetched.
+6. Offscreen views stop rendering. On route change the canvas persists, but scenes unmount and dispose their geometries and textures.
 
 ### 4.6 Rendering content into HTML (prerender)
 
@@ -351,15 +370,15 @@ The tier is computed once, can be lowered at runtime by `PerformanceMonitor`, an
   - The constraint is that components must render identically on server and client. Theme is applied via `data-theme` on `<html>` before hydration, and 3D is client-only by design.
   - It is task F-08. If it proves disproportionate, the fallback is a static inline hero shell in `index.html`.
 
-### 4.7 Content Security Policy changes (task F-07)
+### 4.7 Content Security Policy (task F-07)
 
-The current CSP is `script-src 'self'`. The plan needs three precise additions:
+The current CSP is `script-src 'self'`. With the avatar deferred, **no loosening is needed**:
 
-- **Pre-paint theme script:** ship it as a tiny external file `/theme-init.js` loaded synchronously in `<head>`, or add its SHA-256 hash. Do not use `'unsafe-inline'`.
-- **KTX2 (Basis) and Meshopt decoders compile WebAssembly:** add `'wasm-unsafe-eval'` to `script-src`. Self-host the transcoder under `/basis/` so no CDN is needed.
-- **KTX2 transcoder runs in a Web Worker built from a Blob:** add `worker-src 'self' blob:`.
+- **Pre-paint theme script:** shipped as the external file `/theme-init.js`, loaded synchronously in `<head>`. It is same-origin, so `script-src 'self'` already allows it. No `'unsafe-inline'` and no hash.
+- **Stack labels (drei `Text`, troika):** troika builds glyph SDFs in a Web Worker created from a Blob by default, which `worker-src`/`script-src 'self'` would block. Configure it with `useWorker: false`; five short labels are cheap on the main thread. The font file is fetched from `'self'`, which `connect-src` already allows.
+- **No WebAssembly:** no GLB files means no KTX2 or Meshopt decoders, so no `'wasm-unsafe-eval'`.
 
-Verify each with the production CSP applied in Playwright, the same method as the December QA.
+Verify with the production CSP applied in Playwright, the same method as the December QA. If the avatar returns, §6 lists the two additions it would need (`'wasm-unsafe-eval'`, `worker-src 'self' blob:`).
 
 ### 4.8 Main technical challenges
 
@@ -367,10 +386,11 @@ Verify each with the production CSP applied in Playwright, the same method as th
 |---|---|
 | Scroll-driven 3D in sync with DOM layout | GSAP ScrollTrigger drives a single progress value in a ref; the R3F `useFrame` reads it. No React re-renders per scroll frame. |
 | One canvas behind normal DOM, with `View`s tracking slot elements | drei `View` with `track` refs; the canvas is `position: fixed`, `pointer-events: none`, `aria-hidden`. Pointer interaction is handled on the DOM slot. |
-| iOS Safari WebGL memory and context loss | One context, small textures (≤ 2K, KTX2), dispose on unmount, handle `webglcontextlost` by falling back to the poster. |
+| iOS Safari WebGL memory and context loss | One context, no texture downloads (procedural), dispose on unmount, handle `webglcontextlost` by falling back to the poster. |
 | Theme switch across DOM and 3D in sync | The theme lives in context; the 3D material animation and CSS transition share one 600 ms duration and easing. |
 | View Transitions plus React Router | Wrap navigations in `document.startViewTransition` where supported; `view-transition-name` on the cover image and title. Same-document view transitions are Baseline (Firefox 144+). |
 | Hydration mismatch with theme and tiers | Theme comes from the `<html>` attribute (set pre-paint), and tier logic runs only in effects; the server markup is tier-neutral (poster images). |
+| 3D text under a strict CSP | troika `useWorker: false` (§4.7). |
 
 ---
 
@@ -378,7 +398,7 @@ Verify each with the production CSP applied in Playwright, the same method as th
 
 Each tool is assessed against the brief's five questions: **use** (what it's for), **why** (why it fits), **cost**, **setup** (installation or account needed), and **complexity** (whether it adds unnecessary complexity).
 
-### 5.1 Recommended
+### 5.1 Recommended (in scope)
 
 **Three.js (WebGLRenderer)**
 - **Use:** render the two 3D scenes.
@@ -388,7 +408,7 @@ Each tool is assessed against the brief's five questions: **use** (what it's for
 - **Complexity:** lazy-loaded and confined to `src/three/`.
 
 **React Three Fiber 9 + drei 10**
-- **Use:** declarative scenes, `View` (one canvas, many views), GLTF/KTX2/Meshopt loading, procedural environment, performance helpers.
+- **Use:** declarative scenes, `View` (one canvas, many views), procedural environment, rounded geometry, SDF text, performance helpers.
 - **Why:** the app is React. R3F lets scenes read the theme context and router directly, and drei removes a lot of hand-written boilerplate (View, PerformanceMonitor, Lightformer).
 - **Cost:** free (MIT).
 - **Setup:** npm only. Requires React 19 (D4).
@@ -408,14 +428,16 @@ Each tool is assessed against the brief's five questions: **use** (what it's for
 - **Setup:** none.
 - **Complexity:** low. It degrades to instant navigation.
 
-**Blender 4.x / 5.x**
+*The next two tools (Blender, glTF Transform) were only needed for the avatar and are **deferred** with it (§0). The Stack is built in code.*
+
+**Blender 4.x / 5.x** (deferred)
 - **Use:** refine the head mesh, retopology/decimation, sculptural material look-dev, model both glasses, bake ambient occlusion, export GLB, render poster images.
 - **Why:** the free standard tool. Its glTF exporter is maintained by Khronos.
 - **Cost:** free (GPL).
 - **Setup:** desktop install.
 - **Complexity:** learning curve if you haven't used it. The pipeline in §6 lists exact steps, and the glasses are simple geometry.
 
-**glTF Transform CLI**
+**glTF Transform CLI** (deferred)
 - **Use:** Meshopt geometry compression, texture resize, KTX2/WebP conversion, pruning, deduplication.
 - **Why:** de facto standard, scriptable, so it is reproducible as an npm script.
 - **Cost:** free (MIT).
@@ -428,7 +450,7 @@ Each tool is assessed against the brief's five questions: **use** (what it's for
 - **Setup:** none.
 - **Complexity:** none.
 
-### 5.2 Avatar capture: options compared
+### 5.2 Avatar capture: options compared (deferred, kept for reference)
 
 | Method | Likeness | Mesh quality | Cost | Setup | Privacy | Verdict |
 |---|---|---|---|---|---|---|
@@ -463,6 +485,8 @@ Each tool is assessed against the brief's five questions: **use** (what it's for
 ---
 
 ## 6. 3D production pipeline
+
+> **Status (15 Dec 2026):** the head avatar (§6.1–§6.2) is **deferred**. It is kept here as reference for if it is resumed. §6.3 (The Stack) is in scope.
 
 ### 6.1 Head avatar: overview
 
@@ -535,14 +559,13 @@ None in scope. Project showcases use real screenshots and short video loops with
 
 | Asset | Source | Who | Spec |
 |---|---|---|---|
-| Head photo set | Photograph | You (+ helper) | §6.2 step 1 |
-| Reference photos of your glasses and sunglasses | Photograph | You | Front, side, top; plain background |
-| Résumé PDF | Existing CV | You | Current, under 1 MB, named `mohamed-elemshaty-resume.pdf` |
 | Project captures at 2× | Screen capture of live sites | Me | 2400 px wide WebP, light/dark captures where a product has both modes; replaces the current 1016–1358 px captures, which look soft on 2× screens |
 | Typeface files | Instrument Serif, Monaspace Neon (OFL) | Me | Latin subset woff2 |
-| 3D poster renders (4) | Rendered from our scenes | Me | `stack-{dark,light}`, `head-{dark,light}`, WebP ≤ 60 KB |
-| OG image (dark) and per-project OG images | Rendered from the site | Me | 1200×630 PNG |
-| Favicon set | Designed | Me | SVG with `prefers-color-scheme`, plus PNG fallbacks |
+| 3D poster renders (2) | Rendered from the Stack scene | Me | `stack-{dark,light}`, WebP ≤ 60 KB |
+| Emshaty wordmark | Typeset in Mona Sans | Me | SVG, used in the header and OG image |
+| OG image ("Emshaty, Fullstack Engineer", dark) and per-project OG images | Rendered from the site | Me | 1200×630 PNG |
+| Favicon set ("E" monogram) | Designed | Me | SVG with `prefers-color-scheme`, plus PNG fallbacks |
+| Portrait | Existing `portrait.webp` | — | Kept; a higher-resolution original would help (optional) |
 
 ### 7.2 Optional enhancements
 
@@ -555,7 +578,7 @@ None in scope. Project showcases use real screenshots and short video loops with
 
 ### 7.3 Not needed
 
-HDR environment maps (procedural lighting instead), hair or skin texture scans (if sculptural), stock photography, icon packs (Lucide stays).
+Résumé PDF (removed, §0), head photo set and glasses photos (avatar deferred), HDR environment maps (procedural lighting instead), stock photography, icon packs (Lucide stays).
 
 ---
 
@@ -566,17 +589,16 @@ HDR environment maps (procedural lighting instead), hair or skin texture scans (
 | **0 (Alignment)** | Decisions D1–D5 and content answers; baseline measured | Decisions recorded in this file; baseline Lighthouse/bundle report committed under `docs/` |
 | **1 (Art direction)** | Approve the look before building it | Moodboard, two style tiles (dark/light), and a coded **hero + one case-study prototype** on a preview URL; you approve |
 | **2 (Foundations)** | Platform for everything after | React 19, theme system, tokens, fonts, motion infrastructure, 3D island with tiers and posters, CSP, prerender, budgets in CI, all green; site visually unchanged apart from the theme toggle |
-| **3 (Content and structure)** | New IA with real copy | `/work` routes and redirects, all sections recomposed per §3.3 in both themes, copy from verified sources, résumé PDF live |
+| **3 (Content and structure)** | New IA with real copy | `/work` routes and redirects, all sections recomposed per §3.3 in both themes, copy from verified sources, Emshaty brand applied, no résumé references |
 | **4 (Hero and How I build)** | The Stack and its scroll story | Stack scene meets budgets and tiers; explode syncs with How I build; posters correct |
 | **5 (Work and case studies)** | Projects as the strongest section | Light-table plates, video loops (if made), View Transition into case studies, new case-study layout |
-| **6 (Avatar)** | Runs **in parallel from Phase 1** (capture and spikes), integrated after Phase 3 | Likeness gate passed; GLB within budget; theme glasses swap; accessible controls; fallback |
+| **6 (Avatar)** | **Deferred** (§0) | — |
 | **7 (Hardening and launch)** | Production quality | Every QA check in §10 passes; Definition of Done (§12) met; deployed |
 
 **Dependencies:**
 
 - Phase 1 gates all visual work.
 - Phase 2 gates Phases 3–6.
-- The avatar's *capture and spikes* need nothing from code and start in Phase 1; its *integration* needs Phase 2's 3D island and Phase 3's About layout.
 - No 3D code is written before Phase 1 approval and the asset specs in §6–§7.
 
 ---
@@ -664,32 +686,7 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Complexity:** L.
 - **Tech:** R3F, GSAP, View Transitions.
 
-**3D-01: Photo capture**
-- **Objective:** source material for the avatar.
-- **Scope:** per §6.2 step 1.
-- **Depends on:** A-01 (D2).
-- **Deliverables:** a photo set (kept out of the repository; shared privately).
-- **Acceptance:** coverage complete, sharp, evenly lit.
-- **Complexity:** S (your time).
-- **Tech:** phone.
-
-**3D-02: Avatar method spikes**
-- **Objective:** find a method that reaches the likeness bar.
-- **Scope:** photogrammetry plus one AI tool on the same set; clay renders in Blender.
-- **Depends on:** 3D-01.
-- **Deliverables:** comparison sheet with renders.
-- **Acceptance:** likeness gate (§6.2 step 3) evaluated for each method.
-- **Complexity:** M.
-- **Tech:** RealityScan, Meshy/Tripo, Blender.
-
-**3D-03: FaceBuilder build (conditional)**
-- **Objective:** a higher-likeness head if the spikes fail.
-- **Scope:** one month of the licence; build from the same photos.
-- **Depends on:** 3D-02 failing, and D3.
-- **Deliverables:** a head mesh.
-- **Acceptance:** passes the likeness gate.
-- **Complexity:** M.
-- **Tech:** Blender, FaceBuilder.
+**3D-01 to 3D-03: Avatar capture and spikes.** Deferred with the avatar (§0).
 
 ### Phase 2: Foundations
 
@@ -763,25 +760,19 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Complexity:** L.
 - **Tech:** R3F 9, drei 10, three.
 
-**F-06: Asset pipeline scripts**
-- **Objective:** reproducible GLB optimisation.
-- **Scope:**
-  - `scripts/assets/*.mjs` wrapping glTF Transform (meshopt, KTX2, prune) plus a size budget check.
-  - Self-hosted Basis transcoder copied from `three/examples` to `public/basis/`.
-- **Depends on:** F-05.
-- **Deliverables:** `npm run assets:*`; documentation in the README.
-- **Acceptance:** a sample GLB is optimised and loaded through `loaders.ts`; the budget check fails on oversized output.
-- **Complexity:** S.
-- **Tech:** glTF Transform, KTX-Software.
+**F-06: Asset pipeline scripts.** Deferred: only needed for GLB files (avatar).
 
-**F-07: CSP update**
-- **Objective:** allow exactly what the 3D needs.
-- **Scope:** add `'wasm-unsafe-eval'`, `worker-src 'self' blob:`, and the external theme-init script, in `vercel.json`.
-- **Depends on:** F-02, F-05, F-06.
-- **Deliverables:** updated headers.
-- **Acceptance:** Playwright with the production CSP shows 0 CSP violations while loading the KTX2/Meshopt GLB and toggling theme; no `'unsafe-inline'` or `'unsafe-eval'`.
+**F-07: CSP verification**
+- **Objective:** keep the CSP strict while adding the theme script and 3D.
+- **Scope:**
+  - The external `/theme-init.js` file (same-origin; no header change).
+  - troika configured with `useWorker: false` and a self-hosted font file.
+  - Run the full site under the production CSP in Playwright.
+- **Depends on:** F-02, F-05.
+- **Deliverables:** a CSP test in CI.
+- **Acceptance:** 0 CSP violations with 3D active and when the theme is toggled; `vercel.json` CSP unchanged, or tightened.
 - **Complexity:** S.
-- **Tech:** CSP.
+- **Tech:** CSP, Playwright.
 
 **F-08: Prerender page content**
 - **Objective:** hero text in HTML; better LCP, SEO and no-JS behaviour.
@@ -802,7 +793,7 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Objective:** make regressions visible.
 - **Scope:**
   - GitHub Actions workflow: `npm ci`, typecheck, test, build.
-  - Bundle-size check: initial JS ≤ 130 KB gz, 3D chunk ≤ 260 KB gz, GLB budgets.
+  - Bundle-size check: initial JS ≤ 130 KB gz, 3D chunk ≤ 260 KB gz.
   - Playwright smoke and axe in both themes; Lighthouse CI on the preview with thresholds (§10).
 - **Depends on:** F-05.
 - **Deliverables:** `.github/workflows/ci.yml`.
@@ -823,14 +814,18 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Complexity:** S.
 - **Tech:** React Router, Vercel.
 
-**C-02: Copy integration**
-- **Objective:** final, verified copy.
+**C-02: Brand and copy integration**
+- **Objective:** final, verified copy under the Emshaty brand.
 - **Scope:**
-  - Apply D1 (title) across `site.ts`, OG and JSON-LD.
-  - Integrate your answers (backend detail, contributions, availability, email); per-project `contributions` and `sections` from evidence only.
+  - `site.ts`: brand "Emshaty", name "Mohamed Elemshaty", title "Fullstack Engineer", public email, availability "Open to opportunities".
+  - Remove every résumé field, link, test and README section.
+  - Update `<title>`, meta, OG, and JSON-LD (`Person.name` "Mohamed Elemshaty", `alternateName` "Emshaty").
+  - Per-project `contributions` and `sections` from evidence only, plus your Phase 3 answers.
 - **Depends on:** A-01.
-- **Deliverables:** content files.
-- **Acceptance:** every claim traceable to you or an existing source (reviewed claim by claim); tests green.
+- **Deliverables:** content files, tests updated.
+- **Acceptance:**
+  - Every claim traceable to you or an existing source (reviewed claim by claim).
+  - A test asserts no résumé references remain and the brand and title are consistent across HTML, meta and JSON-LD.
 - **Complexity:** M.
 - **Tech:** none.
 
@@ -855,29 +850,34 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Tech:** CSS, GSAP.
 
 **C-05: About section**
-- **Objective:** editorial spread with avatar niche.
-- **Scope:** serif statement, bio, `ThreeSlot` for the head (poster or current portrait), experience timeline.
+- **Objective:** an editorial spread with a theme-lit portrait.
+- **Scope:**
+  - Serif statement, bio (full name here), and experience timeline.
+  - Portrait with a CSS key-light treatment per theme (gradient light and shadow masks, `mix-blend-mode`), a pointer light sweep, and subtle parallax.
 - **Depends on:** F-03.
 - **Deliverables:** the section.
-- **Acceptance:** looks complete with the portrait alone (the avatar is optional).
+- **Acceptance:**
+  - Complete and polished with no WebGL.
+  - Effects off under reduced motion.
+  - No layout shift.
 - **Complexity:** M.
 - **Tech:** CSS.
 
-**C-06: Contact and résumé finale**
+**C-06: Contact finale**
 - **Objective:** one clear ending.
-- **Scope:** merge Résumé into Contact; résumé PDF download/open; email or LinkedIn as the hero element; footer.
-- **Depends on:** C-02, résumé PDF.
+- **Scope:** the email as the dominant typographic element (`mailto:` plus a copy-to-clipboard button with a live-region confirmation), availability, social links, footer. The EmailJS form stays optional (only when its environment variables are set).
+- **Depends on:** C-02.
 - **Deliverables:** the section.
-- **Acceptance:** résumé file test passes; actions reachable in two Tab presses from the section heading.
+- **Acceptance:** email reachable in one Tab from the section heading; the copy button is announced to screen readers.
 - **Complexity:** S.
 - **Tech:** none.
 
 **C-07: Header and navigation**
-- **Objective:** always-available résumé and theme toggle.
-- **Scope:** new header in both themes; mobile menu restyle; active-section indicator.
+- **Objective:** a clear brand and quick navigation.
+- **Scope:** Emshaty wordmark, section links (Work, How I build, About, Contact), theme switch; mobile menu restyle; active-section indicator.
 - **Depends on:** F-02.
 - **Deliverables:** header.
-- **Acceptance:** focus order, Escape closes menu, `aria-current` on the active section.
+- **Acceptance:** focus order correct, Escape closes the menu, `aria-current` on the active section.
 - **Complexity:** S.
 - **Tech:** React.
 
@@ -909,12 +909,15 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Complexity:** L.
 - **Tech:** GSAP, R3F.
 
-**H-03: Stack posters and OG**
-- **Objective:** fallbacks and link previews.
-- **Scope:** render `stack-{dark,light}.webp` from the scene; new dark OG image.
+**H-03: Stack posters, OG image and favicon**
+- **Objective:** fallbacks and brand assets.
+- **Scope:**
+  - Render `stack-{dark,light}.webp` from the scene.
+  - New dark OG image: "Emshaty", "Fullstack Engineer", and the Stack.
+  - "E" monogram favicon (SVG with light and dark).
 - **Depends on:** H-01.
 - **Deliverables:** images.
-- **Acceptance:** each ≤ 60 KB; tier 0 visually close to tier 3.
+- **Acceptance:** posters ≤ 60 KB each; tier 0 visually close to tier 3; OG image verified in a link-preview tool.
 - **Complexity:** S.
 - **Tech:** three, Playwright.
 
@@ -958,56 +961,9 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Complexity:** M.
 - **Tech:** View Transitions.
 
-### Phase 6: Avatar
+### Phase 6: Avatar (deferred)
 
-**3D-04: Blender cleanup and material**
-- **Objective:** a production head mesh.
-- **Scope:** §6.2 steps 4–5, LOD included.
-- **Depends on:** 3D-02 or 3D-03 passing.
-- **Deliverables:** `.blend` source (stored outside the repository) plus a high-poly bake.
-- **Acceptance:** triangle budgets met; likeness preserved (gate re-check).
-- **Complexity:** L.
-- **Tech:** Blender.
-
-**3D-05: Glasses**
-- **Objective:** sunglasses and prescription variants.
-- **Scope:** §6.2 step 6.
-- **Depends on:** 3D-04 and glasses photos.
-- **Deliverables:** nodes in the head file.
-- **Acceptance:** frames match your real glasses in silhouette; no clipping at any rotation.
-- **Complexity:** M.
-- **Tech:** Blender.
-
-**3D-06: Export, optimise and validate**
-- **Objective:** a web-ready GLB.
-- **Scope:** §6.2 steps 7–9 via F-06 scripts.
-- **Depends on:** 3D-05, F-06.
-- **Deliverables:** `public/models/head.glb` and `head-lite.glb`.
-- **Acceptance:** validator 0 errors; ≤ 1.5 MB / ≤ 600 KB.
-- **Complexity:** S.
-- **Tech:** glTF Transform.
-
-**3D-07: HeadScene integration**
-- **Objective:** an interactive avatar.
-- **Scope:** §6.2 step 11; IntersectionObserver-triggered load; poster cross-fade; theme glasses swap.
-- **Depends on:** 3D-06, C-05, F-05.
-- **Deliverables:** `HeadScene`.
-- **Acceptance:**
-  - 360° drag and arrow keys work.
-  - Accessible name present.
-  - Swap synced with theme.
-  - Memory released on route change (checked via `renderer.info`).
-- **Complexity:** M.
-- **Tech:** R3F.
-
-**3D-08: Avatar posters**
-- **Objective:** WebGL-off and loading states.
-- **Scope:** `head-{dark,light}.webp`.
-- **Depends on:** 3D-07.
-- **Deliverables:** images.
-- **Acceptance:** ≤ 60 KB each; framing identical to the live view.
-- **Complexity:** S.
-- **Tech:** three.
+**3D-04 to 3D-08: Avatar build and integration.** Deferred (§0). §6.2 describes the work if it is resumed.
 
 ### Phase 7: Hardening and launch
 
@@ -1046,18 +1002,18 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 | Area | Method | Pass criteria |
 |---|---|---|
 | Visual quality | Playwright screenshots of every route × {dark, light} × {390, 768, 1440, 2560 px}, reviewed against approved prototypes; committed baselines for regression | Your sign-off; no unintended diffs over 0.1% after sign-off |
-| Functional interactions | Playwright: nav, mobile menu, theme toggle, filter, gallery dialog, View Transitions, avatar drag and keys, contact form (mocked), résumé download | All pass in CI |
+| Functional interactions | Playwright: nav, mobile menu, theme toggle, filter, gallery dialog, View Transitions, email copy button, contact form (mocked, if enabled) | All pass in CI |
 | Theme switching | Hard reload with stored dark, stored light, and nothing stored; toggle mid-scroll; toggle while 3D is loading | No flash; 3D and DOM in sync; persisted |
 | Responsive | Viewport matrix above plus landscape phone; real iPhone and Android | No horizontal overflow; 3D framing correct per breakpoint |
 | No WebGL | Chromium with `--disable-webgl`, `?static`, and a forced context loss | Full content; posters shown; 3D chunk never requested (tier 0) |
 | Reduced motion | `prefers-reduced-motion: reduce` emulation | No scroll choreography, idle rotation or animated reveals; one 3D frame |
 | Performance (lab, mobile profile) | Lighthouse CI on preview | LCP ≤ 2.5 s, CLS ≤ 0.05, Total Blocking Time ≤ 200 ms, Performance ≥ 90 |
-| Performance (bundle) | CI size check | Initial JS ≤ 130 KB gz; 3D chunk ≤ 260 KB gz; head GLB ≤ 1.5 MB (lite ≤ 600 KB); added fonts ≤ 70 KB |
+| Performance (bundle) | CI size check | Initial JS ≤ 130 KB gz; 3D chunk ≤ 260 KB gz; added fonts ≤ 70 KB |
 | Performance (runtime) | Chrome Performance panel; `renderer.info`; mid-range Android (2021, real device) | 60 fps hero at lite tier; no long tasks over 50 ms during scroll; GPU memory released after leaving routes |
 | Field | Vercel Speed Insights (optional) for four weeks after launch | INP ≤ 200 ms, LCP ≤ 2.5 s at p75 |
 | Accessibility | axe (both themes), keyboard-only, VoiceOver (iOS/macOS), NVDA | 0 violations; all interactions keyboard-operable; 3D has a text alternative |
-| SEO | Per-route HTML inspection; Rich Results test for JSON-LD; link-preview check (LinkedIn Post Inspector, X) | Content in HTML; correct per-page title, description and image |
-| Security | Production CSP applied in Playwright; `npm audit` | 0 CSP violations; no high or critical vulnerabilities |
+| SEO and brand | Per-route HTML inspection; Rich Results test for JSON-LD; link-preview check (LinkedIn Post Inspector, X) | Content in HTML; "Emshaty" in titles and OG; JSON-LD `Person` with name and `alternateName`; correct per-page description and image |
+| Security | Production CSP applied in Playwright; `npm audit` | 0 CSP violations with the CSP unchanged (§4.7); no high or critical vulnerabilities |
 | Browsers | Chrome, Edge, Firefox, Safari (latest two) on desktop; Safari iOS 17+ and Chrome Android | All criteria above pass; documented exceptions only (e.g. instant page change where View Transitions are unsupported) |
 
 ---
@@ -1066,28 +1022,28 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R1 | **Avatar likeness is poor or uncanny.** Image-to-3D tools average out faces; photoreal skin and eyes are hard | High | High: a bad likeness of you is worse than none | Sculptural material (D2); multiple methods behind a likeness gate; the About layout is complete with the photo alone; the avatar ships only if it passes. Fallback: a stylised low-poly bust, or skip the avatar |
-| R2 | **Privacy of face photos** uploaded to AI or photogrammetry services | Medium | Medium | Prefer local methods (FaceBuilder, local Hunyuan3D); read each service's data and training terms before uploading; never commit photos to the repository |
+| R1 | *Deferred with the avatar.* **Avatar likeness is poor or uncanny.** Image-to-3D tools average out faces; photoreal skin and eyes are hard | High | High: a bad likeness of you is worse than none | Sculptural material (D2); multiple methods behind a likeness gate; the About layout is complete with the photo alone; the avatar ships only if it passes. Fallback: a stylised low-poly bust, or skip the avatar |
+| R2 | *Deferred with the avatar.* **Privacy of face photos** uploaded to AI or photogrammetry services | Medium | Medium | Prefer local methods (FaceBuilder, local Hunyuan3D); read each service's data and training terms before uploading; never commit photos to the repository |
 | R3 | **Real-time 3D hurts mobile performance and battery** | Medium | High | Tiers, lazy island, single context, render only when visible, `frameloop="demand"` at rest, DPR caps, budgets enforced in CI |
-| R4 | **iOS Safari WebGL context loss or memory limits** | Medium | Medium | One context; KTX2 textures ≤ 2K; dispose on unmount; context-loss handler falls back to posters |
-| R5 | **3D distracts from the work** | Medium | High | Only two scenes; the avatar is secondary and placed in About; Work uses real captures, not 3D |
+| R4 | **iOS Safari WebGL context loss or memory limits** | Low | Medium | One context; no textures (procedural); dispose on unmount; context-loss handler falls back to posters |
+| R5 | **3D distracts from the work** | Medium | High | One object (the Stack) in two places; Work uses real captures, not 3D |
 | R6 | **React 19 upgrade side effects** | Low | Medium | Isolated PR (F-01) with the full test and QA pass before any 3D |
-| R7 | **CSP loosening** for WebAssembly and workers | Low | Low–Medium | Add only `'wasm-unsafe-eval'` and `worker-src blob:`; no `unsafe-inline` or `unsafe-eval`; transcoders self-hosted |
+| R7 | **CSP regressions** from the theme script or 3D text | Low | Low–Medium | External same-origin theme script; troika without workers; CSP test in CI (F-07). No loosening planned |
 | R8 | **Scope creep** (Lab, more scenes, post-processing) | High | Medium | Lab deferred (D5); any new 3D needs a written "what it explains" plus a budget before work starts |
 | R9 | **Prerender complexity** (F-08) | Medium | Medium | Time-boxed; fallback is a static hero shell in `index.html` |
-| R10 | **Your time on Blender and capture** | Medium | Medium | Exact steps in §6; most Blender work is cleanup and simple glasses; the avatar runs in parallel so it never blocks launch |
+| R10 | *Not applicable (avatar deferred).* **Your time on Blender and capture** | Medium | Medium | Exact steps in §6; most Blender work is cleanup and simple glasses; the avatar runs in parallel so it never blocks launch |
 | R11 | **Accessibility regressions** from motion and canvas | Medium | High | Canvas is `aria-hidden`; interaction on DOM elements; reduced-motion path; axe in CI in both themes |
 | R12 | **Positioning mismatch** (D1) creates inconsistent copy | Medium | Medium | Resolve D1 first; C-02 does one consistent pass across site, meta, OG, JSON-LD and README |
-| R13 | **Tool pricing or licences change** (KeenTools rose in 2026; AI tool tiers change often; Hunyuan territory limits) | Medium | Low | Verify on the day of purchase; only one paid tool, one month, and only if the free spikes fail |
-| R14 | **Content gaps** (résumé PDF, backend detail) block sections | Medium | Medium | Sections designed to look complete with current verified content; new detail slots in through the data model |
+| R13 | **Tool pricing or licences change** | Low | Low | No paid tools in scope; GSAP's no-charge licence reviewed at install time |
+| R14 | **Content gaps** (backend detail, in-progress projects) block sections | Medium | Medium | Sections designed to look complete with current verified content; new detail slots in through the data model |
 
 **Trade-offs taken deliberately:**
 
 - **R3F over plain Three.js:** about 45 KB more in the lazy chunk, in exchange for shared React state and drei's `View`/performance helpers. Worth it for two scenes sharing a canvas.
 - **WebGL over WebGPU:** we lose nothing visible and gain stability.
-- **Sculptural over photoreal avatar:** less "wow" at first glance, much lower risk, smaller files, and visually coherent with the site.
+- **No avatar for now:** About is less novel, but it removes the highest-risk asset, every tool cost, and all CSP loosening. It can be added later as a second `View` in the same canvas.
 - **No smooth-scroll library:** slightly less "buttery" feel, but correct native scrolling and accessibility.
-- **Two 3D scenes, not a 3D site:** less spectacle, but recruiters reach the work in one scroll and the site stays fast.
+- **One 3D object, not a 3D site:** less spectacle, but visitors reach the work in one scroll and the site stays fast.
 
 ---
 
@@ -1095,24 +1051,21 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 
 The transformation is complete when all of the following are true:
 
-1. **Identity:** the "Studio Hours" direction is implemented with dark as the default and a fully art-directed light theme. Materials, lighting, posters and avatar glasses change with the theme, and you have signed off on both themes.
-2. **Positioning:** the title per D1 is consistent across the site, metadata, OG images, JSON-LD and README, and every factual claim traces to you or an existing source.
-3. **Structure:** Hero, Work, How I build, About and Contact (including résumé) are live. `/work` and `/work/:slug` replace `/projects` with permanent redirects. The résumé PDF downloads and opens.
-4. **3D:**
-   - The Stack scene and its scroll explode work at every tier.
-   - The avatar has passed the likeness gate and is integrated with drag and keyboard rotation, or it is explicitly dropped with the About section complete without it.
+1. **Identity:** the "Studio Hours" direction is implemented with dark as the default and a fully art-directed light theme. Stack materials, lighting, posters and the portrait's light treatment change with the theme, and you have signed off on both themes.
+2. **Brand and positioning:** "Emshaty" is the brand in the header, titles, OG image and favicon. "Fullstack Engineer" is consistent across the site, metadata, OG images, JSON-LD and README. "Mohamed Elemshaty" appears in About and JSON-LD. Every factual claim traces to you or an existing source.
+3. **Structure:** Hero, Work, How I build, About and Contact are live. `/work` and `/work/:slug` replace `/projects` with permanent redirects. No résumé references remain anywhere.
+4. **3D:** the Stack scene and its scroll explode work at every tier.
 5. **Progressive enhancement:**
    - With WebGL disabled, JS disabled or reduced motion on, all content and actions are available and the site looks intentional.
    - The 3D chunk is never in the initial bundle.
 6. **Performance:** every budget in §10 passes in CI and on the listed real devices.
 7. **Accessibility:** 0 axe violations in both themes, full keyboard operation including 3D controls, and screen-reader spot checks pass.
 8. **SEO:** page content is prerendered into HTML; per-route meta, sitemap, robots and JSON-LD are correct; link previews are verified on LinkedIn and X.
-9. **Security:** the CSP is extended only as specified in §4.7, with 0 violations in testing and no high or critical audit findings.
+9. **Security:** the CSP is unchanged or stricter (§4.7), with 0 violations in testing and no high or critical audit findings.
 10. **Maintainability:**
     - Adding a project is still one entry plus images (and an optional video).
-    - The asset pipeline is scripted and documented.
     - CI enforces build, tests, axe, bundle and Lighthouse budgets.
-    - The README covers themes, 3D tiers and the asset pipeline.
+    - The README covers themes, 3D tiers and the brand assets.
 11. **No placeholders:** no empty sections, lorem ipsum, invented metrics or unfinished routes, and the Lab is absent until it has real content.
 
 ---
