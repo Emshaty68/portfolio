@@ -33,6 +33,12 @@ export const capabilities: Capability[] = [
         tools: ["MongoDB", "Supabase", "PostgreSQL"],
     },
     {
+        layer: "auth",
+        title: "Login and permissions",
+        summary: "Sign-in and the rules for who can see and change what, built into Masar and Learn2UX.",
+        tools: [],
+    },
+    {
         layer: "delivery",
         title: "Build and deployment",
         summary: "Version control, fast build tooling and production deployments.",

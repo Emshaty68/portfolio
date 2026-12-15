@@ -1,3 +1,4 @@
+import type React from "react";
 import { capabilities, layerLabels, layerOrder } from "../content/capabilities.ts";
 import type { StackLayer } from "../content/types.ts";
 
@@ -23,13 +24,13 @@ export function LayerStrip({ layers, className = "" }: LayerStripProps) {
             <p className="sr-only">{label}</p>
             <ol
                 aria-hidden
-                className="grid border-t border-rule"
-                style={{ gridTemplateColumns: `repeat(${shown.length}, minmax(0, 1fr))` }}
+                className="layer-strip"
+                style={{ "--layers": shown.length } as React.CSSProperties}
             >
                 {shown.map((l) => {
                     const on = layers.includes(l);
                     return (
-                        <li key={l} className="relative pt-2.5">
+                        <li key={l} className="relative border-t border-rule pt-2.5">
                             <span
                                 className={`absolute left-0 top-[-1px] h-[3px] w-full ${on ? "bg-ink" : "bg-transparent"}`}
                             />

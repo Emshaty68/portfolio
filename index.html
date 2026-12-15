@@ -1,14 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#f4f5f1" />
+        <meta name="theme-color" content="#101113" />
+        <!-- Sets data-theme before first paint (external file: the CSP allows no inline script). -->
+        <script src="/theme-init.js"></script>
         <!-- Title, description, canonical and social tags are filled at build time from src/content (build/static-pages.ts). -->
         <title>%SITE_NAME%</title>
         <meta name="description" content="" />
         <link rel="canonical" href="" />
-        <link rel="icon" type="image/png" href="/images/favicon.png" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.png" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="%SITE_NAME%" />
@@ -26,13 +30,6 @@
     </head>
     <body>
         <div id="root"></div>
-        <noscript>
-            <p style="font-family: system-ui; padding: 2rem">
-                This site needs JavaScript. You can find %SITE_NAME% on
-                <a href="https://github.com/Mohamedkhaled68">GitHub</a> and
-                <a href="https://www.linkedin.com/in/mohamed-elemshaty-b0ab7a270/">LinkedIn</a>.
-            </p>
-        </noscript>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>

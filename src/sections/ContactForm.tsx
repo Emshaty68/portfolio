@@ -98,7 +98,7 @@ export function ContactForm() {
                 <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-ink px-6 text-[0.9375rem] font-[550] text-paper transition-colors hover:bg-accent disabled:cursor-wait disabled:opacity-70"
+                    className="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-ink px-6 text-[0.9375rem] font-[550] text-bg transition-colors hover:bg-accent hover:text-on-accent disabled:cursor-wait disabled:opacity-70"
                 >
                     {sending ? "Sending…" : "Send message"}
                 </button>

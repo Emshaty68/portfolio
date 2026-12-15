@@ -10,7 +10,7 @@ export interface PageMeta {
     /** Page title without the site name. Omit on the home page. */
     title?: string;
     description?: string;
-    /** Path of the page, e.g. "/projects/masar". */
+    /** Path of the page, e.g. "/work/masar". */
     path: string;
     /** Root-relative or absolute image for link previews. */
     image?: string;
@@ -26,7 +26,7 @@ export interface ResolvedMeta {
 export function resolveMeta({ title, description, path, image }: PageMeta, origin = site.url): ResolvedMeta {
     const img = image ?? "/og-image.png";
     return {
-        title: title ? `${title} | ${site.name}` : `${site.name}, ${site.title.toLowerCase()}`,
+        title: title ? `${title} | ${site.brand}` : `${site.brand} · ${site.title}`,
         description: description ?? site.description,
         url: `${origin}${path}`,
         image: /^https?:\/\//.test(img) ? img : `${origin}${img}`,
@@ -34,9 +34,9 @@ export function resolveMeta({ title, description, path, image }: PageMeta, origi
 }
 
 export const projectsPageMeta: PageMeta = {
-    title: "Projects",
+    title: "Work",
     description: `Web applications built by ${site.name}, with role, stack and links for each.`,
-    path: "/projects",
+    path: "/work",
 };
 
 export function projectMeta(slug: string): PageMeta {
@@ -44,7 +44,7 @@ export function projectMeta(slug: string): PageMeta {
     return {
         title: p?.title ?? "Project not found",
         description: p?.summary,
-        path: `/projects/${slug}`,
+        path: `/work/${slug}`,
         image: p?.cover.src,
     };
 }
@@ -60,7 +60,9 @@ export function personJsonLd(origin = site.url) {
         "@context": "https://schema.org",
         "@type": "Person",
         name: site.name,
-        jobTitle: site.title.charAt(0).toUpperCase() + site.title.slice(1),
+        alternateName: site.brand,
+        jobTitle: site.title,
+        email: `mailto:${site.email}`,
         description: site.description,
         url: `${origin}/`,
         image: `${origin}/images/portrait.webp`,
