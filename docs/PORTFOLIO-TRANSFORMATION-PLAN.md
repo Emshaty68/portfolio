@@ -1,6 +1,6 @@
 # Portfolio Transformation Plan
 
-**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phase 2 (Foundations) is done on branch `claude/gifted-sagan-leppfr`; see the status note at the start of Phase 2 in §9. Phase 3 (Content and structure) is next.
+**Status:** approved with changes on 15 December 2026 (§0). Phases 0 and 1 are done; the art direction was approved as proposed. Phases 2 (Foundations) and 3 (Content and structure) are done on branch `claude/gifted-sagan-leppfr`; see the status notes at the start of each phase in §9. Phase 4 (Hero and How I build, 3D) is next.
 **Prepared:** 14 December 2026, against `main` at `814df95`.
 **Scope of this document:** investigation and planning only. No application code, dependencies or production assets were changed to produce it.
 
@@ -824,6 +824,27 @@ Complexity scale: **S** (about half a day), **M** (1–2 days), **L** (3–5 day
 - **Tech:** GitHub Actions, Playwright, Lighthouse CI.
 
 ### Phase 3: Content and structure
+
+> **Status (15 Dec 2026): done.** Each task is committed separately and covered by tests (`scripts/content.test.mjs`, `e2e/home.spec.ts`, `e2e/smoke.spec.ts`). Results are logged in `docs/baseline-2026-12.md`.
+>
+> | Task | Commit | Result |
+> |---|---|---|
+> | C-02 Brand and copy | `97f92bc` | Emshaty brand, verified copy (backend, database and auth work on Masar and Learn2UX from your answers), résumé removed everywhere. OG image and favicons rendered from the tokens by `npm run brand`. |
+> | C-01 `/work` routes | `d3a38b5` | `/projects*` answers 308 to `/work*` (query kept) on Vercel, in preview and in the router; one list in `src/lib/redirects.ts`, kept equal to `vercel.json` by a test. |
+> | C-03 Hero | `e53b110` | Prototype composition. Wordmark fitted with container units, no overflow from 360 to 2560 px, still the LCP element on desktop and phone. Posters re-rendered with six layers. |
+> | C-04 How I build | `2bc4ad8` | Sticky Stack beside six layer rows; numbered section headings with a serif accent. |
+> | C-05 About | `2df7f41` | Full name, bio, timeline; portrait under the theme's key light, pointer hot spot, scroll drift; all off under reduced motion. |
+> | C-06 Contact | `0bb638c` | The address as the finale, one Tab from the heading; copy button announced in a live region. |
+> | C-07 Header | `aa96278` | `aria-current` follows the section being read; Escape returns focus to the menu button. |
+>
+> Lighthouse CI (mobile, median of 3, local): `/` Performance 100, LCP 1.0 s (the wordmark), CLS 0.001; `/work/masar` Performance 100, LCP 1.1 s, CLS 0.022 (the known W-03 shift). Initial JS 115.6 KB gz.
+>
+> **Where the build departed from this plan, and why:**
+> - **On phones the Stack sits small, beside the wordmark, not behind the type at 35% (C-03).** At the planned size the poster covered more area than the wordmark and became the LCP element (2.4 s instead of 1.0 s in Lighthouse). A test now fails if it does again. Revisit with the live scene in H-01, which can draw behind the type without being an LCP candidate.
+> - **The hero order follows the approved prototype (C-03):** statement and actions first, the wordmark anchoring the bottom of the screen, rather than wordmark first as in §3.3.
+> - **The posters were re-rendered from the Phase 1 prototype scene (C-03).** They needed the new Auth layer. H-03 still renders them from the production Stack scene, by script.
+> - **The Stage chunk is now in production builds, unused (C-03).** The hero's `ThreeSlot` refers to it; with `scene={null}` it is never requested. The QA test scene stays out of production, enforced by `npm run budgets`.
+> - **The active layer row in How I build is left to H-02**, which lights the matching slab at the same time.
 
 **C-01: Routes `/work` and redirects**
 - **Objective:** the new IA without broken links.
