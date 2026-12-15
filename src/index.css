@@ -1,10 +1,19 @@
 @import "@fontsource-variable/mona-sans/standard.css";
 @import "@fontsource/instrument-serif/latin-400.css";
 @import "@fontsource/instrument-serif/latin-400-italic.css";
-@import "@fontsource/monaspace-neon/latin-400.css";
 @import "tailwindcss";
 @import "./theme/tokens.css";
 @import "./motion/enter.css";
+
+/* Emshaty Mono: Monaspace Neon subset and renamed (OFL Reserved Font Name);
+   see src/theme/fonts/emshaty-mono-OFL.txt and scripts/fonts/subset-mono.py. */
+@font-face {
+    font-family: "Emshaty Mono";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("./theme/fonts/emshaty-mono-latin-400.woff2") format("woff2");
+}
 
 /* ---------------------------------------------------------------------------
    Design tokens live in src/theme/tokens.css ("Studio Hours": dark by

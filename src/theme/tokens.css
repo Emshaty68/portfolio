@@ -99,7 +99,7 @@
 :root {
     --font-sans: "Mona Sans Variable", ui-sans-serif, system-ui, sans-serif;
     --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-    --font-mono: "Monaspace Neon", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --font-mono: "Emshaty Mono", ui-monospace, "SFMono-Regular", Menlo, monospace; /* Monaspace Neon, subset and renamed */
 
     /* Mona Sans width axis */
     --stretch-wordmark: 118%;
@@ -115,7 +115,7 @@
     --text-lead: clamp(1.1875rem, 1.6vw, 1.4375rem);
     --text-body: 1.0625rem;
     --text-small: 0.9375rem;
-    --text-meta: 0.875rem; /* Monaspace metadata: 14 px minimum */
+    --text-meta: 0.875rem; /* mono metadata: 14 px minimum */
 
     --tracking-wordmark: -0.035em;
     --tracking-display: -0.03em;

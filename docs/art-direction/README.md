@@ -87,15 +87,15 @@ Subsets are Latin only (Basic Latin, Latin-1, common punctuation, arrows), made 
 |---|---|---|
 | `instrument-serif-regular.woff2` | Case-study titles | 19.5 KB |
 | `instrument-serif-italic.woff2` | One accent word per heading | 20.5 KB |
-| `monaspace-neon-regular.woff2` | Metadata, indices, the role line | 19.6 KB |
+| `monaspace-neon-regular.woff2` (removed, see below) | Metadata, indices, the role line | 19.6 KB |
 | **Added to every page** | | **59.6 KB (61,080 bytes), within the 70 KB budget** |
-| `monaspace-neon-labels.woff` | Stack labels, loaded only with the 3D scene | 8.5 KB |
+| `monaspace-neon-labels.woff` (removed, see below) | Stack labels, loaded only with the 3D scene | 8.5 KB |
 
 The stock fontsource files would have been 87.6 KB. Mona Sans needs no change: the app's current file already contains the width axis (75–125%) used by the wordmark.
 
 Metadata is legible at 14 px in both themes (see the style tiles). The wordmark is Mona Sans at 118% width, weight 620, tracking −0.035em.
 
-**Licence point for Phase 2.** Both families are SIL OFL 1.1, and the licences are in `fonts/`. Monaspace declares "Monaspace" a Reserved Font Name, and under the OFL FAQ a subset can count as a Modified Version, which may not use a reserved name. Before shipping, either serve fontsource's unmodified Latin files, or rename the internal font names in our subset. Either is a small change. Instrument Serif declares no reserved name.
+**Licence point, resolved in Phase 2.** Both families are SIL OFL 1.1. Monaspace declares "Monaspace" a Reserved Font Name, and under the OFL FAQ a subset counts as a Modified Version, which may not use a reserved name. The two Monaspace trial subsets were therefore removed from `fonts/`. The site now uses **Emshaty Mono**: a renamed subset built from fontsource's unmodified file by `scripts/fonts/subset-mono.py` (22.9 KB), with its licence beside it in `src/theme/fonts/`. Instrument Serif declares no reserved name and is served from the unmodified `@fontsource` files. The 3D labels no longer need a font file: they are drawn to a canvas with the page's font (see `src/three/label.ts`).
 
 ## AD-05: what the prototype proves
 

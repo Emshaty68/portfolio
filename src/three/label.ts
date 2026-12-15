@@ -1,8 +1,8 @@
 import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
 
 /**
- * A text label as a texture, drawn with the page's own Monaspace Neon (already
- * loaded for the "Lights" label). This replaces troika 3D text: no extra
+ * A text label as a texture, drawn with the page's own mono font (--font-mono,
+ * already loaded for the "Lights" label). This replaces troika 3D text: no extra
  * ~30 KB gz of code, no font fetch, no Web Worker and no CDN glyph fallback,
  * so nothing for the CSP to block (Phase 1 findings 2 and 3).
  *
@@ -10,7 +10,8 @@ import { CanvasTexture, LinearFilter, SRGBColorSpace } from "three";
  * needs no redraw. Returns the texture and the label's aspect (width/height).
  */
 export async function labelTexture(text: string, px = 96): Promise<{ texture: CanvasTexture; aspect: number }> {
-    const font = `400 ${px}px "Monaspace Neon", ui-monospace, monospace`;
+    const family = getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim() || "monospace";
+    const font = `400 ${px}px ${family}`;
     try {
         await document.fonts.load(font, text);
     } catch {
