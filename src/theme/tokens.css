@@ -44,17 +44,17 @@
 
     /* 3D: the Stack's single material and its light, read by the scene.
        Values are numbers or hex so JS can parse them from getComputedStyle. */
-    --stack-color: #2C2F34;
+    --stack-color: #3B4047;
     --stack-roughness: 0.34;
-    --stack-metalness: 0.55;
+    --stack-metalness: 0.3;
     --stack-edge: #E9B872; /* emissive chamfer line */
     --stack-edge-intensity: 1.6;
     --stack-label: #ECEAE3;
     --key-light-color: #FFDDB0;
     --key-light-intensity: 5.5;
-    --fill-light-intensity: 0.25;
+    --fill-light-intensity: 0.55;
     --fill-light-color: #CFD8FF; /* cool bounce from the window side */
-    --env-intensity: 0.6;
+    --env-intensity: 1.05;
     --shadow-opacity: 0.55;
 }
 
@@ -83,11 +83,11 @@
     --portrait-light: linear-gradient(100deg, rgb(255 255 255 / 0.28), transparent 60%);
     --portrait-blend: soft-light;
 
-    --stack-color: #E9E7E1; /* matte ceramic */
+    --stack-color: #DCE3F7; /* matte ceramic, cool-tinted by the daylight */
     --stack-roughness: 0.82;
     --stack-metalness: 0;
     --stack-edge: #2A44C9;
-    --stack-edge-intensity: 0;
+    --stack-edge-intensity: 1.0;
     --stack-label: #16181B;
     --key-light-color: #F4F7FF;
     --key-light-intensity: 3.4;

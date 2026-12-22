@@ -318,6 +318,18 @@ html:not(.theme-vt)::view-transition-group(*) {
     object-fit: contain;
     transition: opacity var(--dur-base) var(--ease-out-quint);
 }
+/* A taller poster for narrow screens, where the figure's box is taller (.how-stack). */
+.three-slot-poster[data-poster-variant="tall"] {
+    display: none;
+}
+@media (max-width: 47.99rem) {
+    .three-slot-poster[data-poster-variant="tall"] {
+        display: block;
+    }
+    .three-slot:has([data-poster-variant="tall"]) .three-slot-poster:not([data-poster-variant]) {
+        display: none;
+    }
+}
 [data-theme="light"] .three-slot-poster[data-poster-theme="dark"],
 :root:not([data-theme="light"]) .three-slot-poster[data-poster-theme="light"] {
     display: none;
@@ -392,9 +404,9 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
        wordmark remains the LCP element (e2e/home.spec.ts checks it). */
     .hero-stack {
         aspect-ratio: 1078 / 860;
-        width: min(45%, 11rem);
-        align-self: flex-end;
-        margin-top: auto;
+        width: min(100%, 26rem);
+        align-self: center;
+        margin-top: 0.5rem;
     }
     .hero-title {
         display: grid;
@@ -457,8 +469,9 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
 
     /* 03 How I build: the Stack pinned beside the layer rows */
     .how-stack {
-        aspect-ratio: 1078 / 860;
-        width: min(70%, 20rem);
+        aspect-ratio: 1078 / 1290; /* taller than wide on phones: the exploded layers are a tall object */
+        width: min(100%, 26rem);
+        margin-inline: auto;
     }
     .how-row {
         display: grid;
@@ -484,7 +497,10 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     }
     @media (min-width: 48rem) {
         .how-stack {
+            aspect-ratio: 1078 / 860;
             width: 100%;
+            max-width: none;
+            margin-inline: 0;
         }
         .how-row {
             grid-template-columns: 4rem 1fr;
