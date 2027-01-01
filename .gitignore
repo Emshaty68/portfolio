@@ -10,3 +10,8 @@ playwright-report
 lighthouse-report
 .lighthouseci
 config.bat
+
+.env
+.env.local
+
+
