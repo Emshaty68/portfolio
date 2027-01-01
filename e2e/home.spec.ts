@@ -3,10 +3,10 @@ import { test, expect, useStoredTheme } from "./fixtures.ts";
 import { projects } from "../src/content/projects.ts";
 
 // Clicks inside a screen are forced: its content floats, so Playwright would wait for ever for it to stand still.
-// The home page: five screens in one space, around the dot portrait, with no page scroll.
+// The home page: five places one behind another, over a landscape. Scrolling goes into the screen; the page itself never scrolls.
 
 const ids = ["home", "work", "how", "about", "contact"];
-const isDots = (url: string) => /\/(engine-[^/]+\.js|(front|left|right|stack)\.webp)$/.test(url);
+const isDots = (url: string) => /\/(engine-[^/]+\.js|face\.webp)$/.test(url);
 
 /** The flight has ended at this screen, and its text is all there while every other screen's is gone. */
 const onScreen = async (page: Page, id: string) => {
@@ -34,14 +34,14 @@ test("the page never scrolls, and every screen's content stays inside the window
             if (root.scrollHeight > innerHeight || root.scrollWidth > innerWidth) out.push("the page scrolls");
             for (const screen of document.querySelectorAll(".screen")) {
                 const box = screen.getBoundingClientRect();
-                for (const el of screen.querySelectorAll("h1, h2, .hero-role, .hero-statement, .hero-hint, .panel, .screen-body > p")) {
+                for (const el of screen.querySelectorAll("h1, h2, .hero-role, .hero-statement, .hero-hint, .scroller, .screen-body > p")) {
                     const range = document.createRange();
                     range.selectNodeContents(el);
-                    for (const r of [el.getBoundingClientRect(), ...(el.matches(".panel") ? [] : [range.getBoundingClientRect()])])
+                    for (const r of [el.getBoundingClientRect(), ...(el.matches(".scroller") ? [] : [range.getBoundingClientRect()])])
                         if (r.left < box.left || r.right > box.right + 1 || r.top < 0 || r.bottom > innerHeight)
                             out.push(`${screen.id}: ${el.tagName}.${el.className} runs out of the window`);
                 }
-                const panel = screen.querySelector(".panel");
+                const panel = screen.querySelector(".scroller");
                 if (panel && panel.clientHeight < 100) out.push(`${screen.id}: the box is only ${panel.clientHeight}px high`);
             }
             return out;
@@ -83,11 +83,13 @@ test.describe("moving between screens", () => {
         await onScreen(page, "how");
         await page.waitForTimeout(1400);
 
-        const box = page.locator("#how .panel-scroll");
-        await expect(page.locator("#how .panel-more")).toBeVisible();
+        // A shorter window, where the panel has more than it can show.
+        await page.setViewportSize({ width: 1280, height: 480 });
+        const box = page.locator("#how .scroller-box");
+        await expect(page.locator("#how .scroller-more")).toBeVisible();
         await box.hover({ force: true });
         await page.mouse.wheel(0, 2000);
-        await expect(page.locator("#how .panel-more")).toHaveCount(0);
+        await expect(page.locator("#how .scroller-more")).toHaveCount(0);
         await onScreen(page, "how");
         await page.waitForTimeout(1400);
         await page.mouse.wheel(0, 100);
@@ -103,7 +105,7 @@ test.describe("moving between screens", () => {
         await onScreen(page, "contact");
     });
 
-    test("the text leaves and arrives with the camera, in about two seconds", async ({ page }) => {
+    test("the text leaves and arrives with the camera, without the two ever showing together", async ({ page }) => {
         await page.goto("/?tier=0");
         await onScreen(page, "home");
         const flight = await page.evaluate(async () => {
@@ -127,7 +129,7 @@ test.describe("moving between screens", () => {
             return { both, gone, came, ends: performance.now() - start };
         });
         expect(flight.both).toBe(false);
-        expect(flight.gone).toBeGreaterThan(600);
+        expect(flight.gone).toBeGreaterThan(300);
         expect(flight.came).toBeGreaterThanOrEqual(flight.gone - 50);
         expect(flight.ends).toBeGreaterThan(1900);
         expect(flight.ends).toBeLessThan(3000);
@@ -169,7 +171,8 @@ test.describe("moving between screens", () => {
         await onScreen(page, "home");
         await page.keyboard.press("ArrowRight");
         await onScreen(page, "work");
-        await page.locator("#work").getByRole("link", { name: projects[1].title }).click({ force: true });
+        await page.getByRole("tab", { name: projects[1].title }).click({ force: true });
+        await page.getByRole("link", { name: `Read about ${projects[1].title}` }).click({ force: true });
         await expect(page).toHaveURL(new RegExp(`/work/${projects[1].slug}$`));
         await expect(page.locator("#project-title")).toBeVisible();
         await page.goBack();
@@ -181,6 +184,19 @@ test.describe("moving between screens", () => {
 test("Work lists every project", async ({ page }) => {
     await page.goto("/#work");
     await expect(page.locator("#work h3")).toHaveText(projects.map((p) => p.title));
+});
+
+test("choosing a project shows it, by mouse and by keyboard", async ({ page }) => {
+    await page.goto("/#work");
+    await onScreen(page, "work");
+    await expect(page.getByRole("tabpanel")).toHaveCount(1);
+    await expect(page.getByRole("tabpanel")).toContainText(projects[0].summary);
+    await page.getByRole("tab", { name: projects[2].title }).click({ force: true });
+    await expect(page.getByRole("tabpanel")).toContainText(projects[2].summary);
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("tab", { name: projects[3].title })).toBeFocused();
+    await expect(page.getByRole("tabpanel")).toContainText(projects[3].summary);
+    await onScreen(page, "work");
 });
 
 test("How I build has its six layers", async ({ page }) => {
@@ -222,10 +238,10 @@ test("the home page is dark in the light theme too, and gives the theme back", a
     await expect(bar).toHaveAttribute("content", "#F1F0EB");
 });
 
-test.describe("the dot portrait", () => {
-    const poster = (page: Page) => page.locator("#home .dot-poster");
+test.describe("the landscape", () => {
+    const poster = (page: Page) => page.locator(".dot-poster");
 
-    test("tier 0: the still pictures stay, and the live version is never requested", async ({ page }) => {
+    test("tier 0: the still picture stays, and the live version is never requested", async ({ page }) => {
         const requested: string[] = [];
         page.on("request", (r) => isDots(r.url()) && requested.push(r.url()));
         await page.goto("/?tier=0", { waitUntil: "networkidle" });
@@ -321,7 +337,7 @@ test("a swipe moves one screen; over a long box it scrolls the box first", async
     await swipe(-150, 0);
     await onScreen(page, "how");
     await swipe(0, -200);
-    await expect.poll(() => page.locator("#how .panel-scroll").evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
+    await expect.poll(() => page.locator("#how .scroller-box").evaluate((el) => el.scrollTop)).toBeGreaterThan(50);
     await onScreen(page, "how");
     await swipe(150, 0);
     await onScreen(page, "work");

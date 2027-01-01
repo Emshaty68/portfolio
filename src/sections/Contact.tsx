@@ -46,10 +46,10 @@ function CopyEmail({ email }: { email: string }) {
     );
 }
 
-/** Screen 5: the address first, then the other ways to reach me and the form. */
+/** The last place: the address first, then the other ways to reach me and the form. */
 export function Contact() {
     return (
-        <Screen id="contact" title="Let's talk" side="under">
+        <Screen id="contact" title="Let's talk">
             <Scroller className="contact">
                 <p className="contact-email">
                     <a href={`mailto:${site.email}`}>{site.email}</a>

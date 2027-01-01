@@ -34,6 +34,14 @@
     --color-success: #8FD1A8;
     --shadow-color: rgb(0 0 0 / 0.5);
 
+    /* The home page's landscape, from the darkest sky to the sun (src/dots/engine.ts). */
+    --scene-0: #0E1014;
+    --scene-1: #1D1C20;
+    --scene-2: #4A3526;
+    --scene-3: #94632F;
+    --scene-4: #E0A04A;
+    --scene-5: #F8DFAF;
+
     /* Atmosphere */
     --vignette: radial-gradient(120% 90% at 70% 30%, transparent 55%, rgb(0 0 0 / 0.28));
     --grain-opacity: 0.05;

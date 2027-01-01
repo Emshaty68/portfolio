@@ -1,56 +1,80 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
-import { camera, onFrame } from "../dots/camera.ts";
 import { Screen } from "../dots/Screen.tsx";
 import { Scroller } from "../dots/Scroller.tsx";
-import { projects } from "../lib/projects.ts";
-import { motionAllowed } from "../motion/policy.ts";
+import { displayUrl, projects } from "../lib/projects.ts";
 
-/** Seconds each project stays in the lens while nobody is choosing. */
-const EACH = 4;
-
-/** Screen 2: the projects by name. The one named brightest is the one showing in the glasses. */
+/** The projects: names on one side, the chosen one on the other. */
 export function SelectedWork() {
-    const [shown, setShown] = useState(0);
-    const list = useRef<HTMLUListElement>(null);
+    const [chosen, setChosen] = useState(0);
+    const tabs = useRef<(HTMLButtonElement | null)[]>([]);
 
-    useEffect(() => {
-        camera.project = shown;
-        camera.changed();
-    }, [shown]);
-    useEffect(() => () => void (camera.project = 0), []);
-
-    useEffect(() => {
-        if (!motionAllowed()) return;
-        let since = camera.time;
-        return onFrame(() => {
-            if (camera.at !== 1 || list.current?.matches(":hover, :focus-within")) since = camera.time;
-            else if (camera.time - since > EACH) {
-                since = camera.time;
-                setShown((n) => (n + 1) % projects.length);
-            }
-        });
-    }, []);
+    const onKey = (e: KeyboardEvent) => {
+        const to = { ArrowDown: chosen + 1, ArrowUp: chosen - 1, Home: 0, End: projects.length - 1 }[e.key];
+        if (to === undefined) return;
+        // Handled here, so the page doesn't travel (Deck.tsx).
+        e.preventDefault();
+        const next = (to + projects.length) % projects.length;
+        setChosen(next);
+        tabs.current[next]?.focus();
+    };
 
     return (
-        <Screen id="work" title="Selected work" side="right">
-            <Scroller>
-                <ul ref={list} className="work-list">
-                    {projects.map((p, i) => (
-                        <li key={p.slug} data-shown={i === shown || undefined}>
-                            <Link to={`/work/${p.slug}`} onPointerEnter={() => setShown(i)} onFocus={() => setShown(i)}>
+        <Screen id="work" title="Selected work">
+            <Scroller className="work">
+                <div className="work-side">
+                    <div role="tablist" aria-label="Projects" aria-orientation="vertical" className="work-list" onKeyDown={onKey}>
+                        {projects.map((p, i) => (
+                            <button
+                                key={p.slug}
+                                ref={(el) => void (tabs.current[i] = el)}
+                                type="button"
+                                role="tab"
+                                id={`tab-${p.slug}`}
+                                aria-controls={`panel-${p.slug}`}
+                                aria-selected={i === chosen}
+                                tabIndex={i === chosen ? 0 : -1}
+                                onClick={() => setChosen(i)}
+                            >
+                                {p.title}
+                            </button>
+                        ))}
+                    </div>
+                    <Link to="/work" className="link t-small work-all">
+                        All work ({projects.length})
+                    </Link>
+                </div>
+                {projects.map((p, i) => (
+                    <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={i !== chosen} className="work-project">
+                        <img src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
+                        <div className="work-about">
+                            <div className="work-head">
                                 <h3>{p.title}</h3>
-                                <p>{p.summary}</p>
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
+                                <p className="t-meta text-ink-3">{[p.role, p.timeline].filter(Boolean).join(" · ")}</p>
+                            </div>
+                            <p>{p.summary}</p>
+                            <ul className="tags" aria-label="Built with">
+                                {p.stack.map((s) => (
+                                    <li key={s}>{s}</li>
+                                ))}
+                            </ul>
+                            <p className="work-links">
+                                <Link to={`/work/${p.slug}`} className="link text-accent">
+                                    Read about {p.title}
+                                </Link>
+                                {p.links.live && (
+                                    <a href={p.links.live} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                                        {displayUrl(p.links.live)}
+                                        <ArrowUpRight size={15} className="text-ink-3" aria-hidden />
+                                        <span className="sr-only"> (opens in a new tab)</span>
+                                    </a>
+                                )}
+                            </p>
+                        </div>
+                    </div>
+                ))}
             </Scroller>
-            <p data-depth="1.25">
-                <Link to="/work" className="link t-small">
-                    All work ({projects.length})
-                </Link>
-            </p>
         </Screen>
     );
 }

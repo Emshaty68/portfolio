@@ -4,33 +4,24 @@ Everything is on one branch, `claude/happy-brahmagupta-c4mv8f`. Keep it that way
 It is also the branch of PR #6, which should not be merged until the checks pass and the owner says so.
 
 ## What the owner wants
-- Use ONLY the first front photo (clear glasses): `public/images/dots/face.webp`. Never the two side photos.
+- Use ONLY the first front photo (clear glasses): `public/images/dots/face.webp`, as background decoration. Never the two side photos.
 - The best portfolio anyone has seen: creative, immersive, professional. Not generic, not a copy of Minecraft.
-- No page scrolling, no navigation bar, no clutter in the background, Night amber palette. Name high and prominent.
+- No page scrolling except into the screen (Z), no navigation bar, no clutter in the background, Night amber palette. Name high and prominent.
 - All motion on one clock, smooth, not too fast.
 - Work locally and review changes together.
 
 ## The design
-One photo, one continuous camera move (`src/dots/camera.ts`, `camera.at` 0 to 4):
-home (portrait under the full-width name) -> work (into the glasses; the projects show in the lens, in colour)
--> how (the head parts into six slabs, one per layer) -> about (close-up) -> contact (only the eyes).
-- `src/dots/engine.ts`: WebGL2; a fixed grid of dots, each looks up the photo through a depth map (`maps.webp`: depth left, lens right).
-- `src/dots/views.ts`: the camera's place on each screen, for wide and narrow windows.
-- `src/dots/Deck.tsx`: wheel, keys, swipe, and the text's place in space.
+Inspired by glgl.me (the owner's reference): a living scene behind, plain readable content floating above it.
+Five places one behind another along Z: home, work, how, about, contact. Scrolling goes into the screen.
+- `src/dots/engine.ts`: WebGL2; a dithered night landscape in six colours (`--scene-0` to `--scene-5`). The camera passes its ridges, and the sun rises on the way. The portrait is scenery: faint, still, off-centre in the sky.
+- `src/dots/camera.ts`: the one clock; a spring draws the camera to where it is going.
+- `src/dots/Deck.tsx`: wheel, keys, swipe, and each text's place along Z.
+- `npm run brand` renders the still shown without WebGL, and the link preview.
 
-## State
-- Type check passes. Looked at on 1440x900, 1280x720 and 390x844 before the last small edits; those edits are not looked at yet.
-- CI on d1fa402: types, unit tests, both builds and size budgets pass; 117 browser tests pass, 3 fail. Lighthouse did not run.
+The owner rejected the version before this one: no head cut in slabs, no projects in the glasses, no turning face.
 
-## Next
-1. Look at it live, with the owner.
-2. Fix the 3 failing tests in `e2e/home.spec.ts`:
-   - 844x390 (a phone held sideways): something does not fit the window. Fix the page, not the test.
-   - The wheel test and the swipe test (two tests) still look for the old text box, `.panel`; it is now `.scroller` with `.scroller-box` inside.
-   Also update the old picture file names near the top of that file.
-3. Finish `npm run brand`: it was stopped part-way. The `*-wide.png` and `*-narrow.png` stills are there but large (reduce to 16 colours); `og-image.png` still shows the earlier layout.
-4. Check: email fits on phones, the send button shows at 1280x720, amber in flight is not too strong.
-5. Try it on a real phone and graphics card.
+## Still to do
+- Try it on a real phone. Run Lighthouse (CI does).
 
 ## Rules from the owner
 - Do not push, open or merge a PR, or deploy without an explicit go-ahead in chat.
