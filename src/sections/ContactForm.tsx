@@ -4,7 +4,7 @@ import { contactForm } from "../content/site.ts";
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; email: string } | { state: "error"; message: string };
 
 const fieldClass =
-    "w-full rounded-[var(--radius-md)] border border-ink/20 bg-surface px-4 py-3 text-ink placeholder:text-ink-3 transition-colors focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent";
+    "w-full border-0 border-b border-control bg-transparent px-0 py-2 text-ink placeholder:text-ink-3 transition-colors focus:border-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-accent";
 
 /**
  * Sends messages through EmailJS. The EmailJS SDK is loaded only when the form
@@ -47,7 +47,7 @@ export function ContactForm() {
 
     if (status.state === "sent") {
         return (
-            <div role="status" className="rounded-[var(--radius-lg)] border border-rule bg-surface p-8">
+            <div role="status" className="border border-rule bg-surface p-8">
                 <p className="t-h3">Message sent</p>
                 <p className="mt-2 text-ink-2">Thanks for getting in touch. I'll reply to {status.email}.</p>
                 <button type="button" className="link mt-6 t-small text-ink-2" onClick={() => setStatus({ state: "idle" })}>
@@ -60,8 +60,8 @@ export function ContactForm() {
     const sending = status.state === "sending";
 
     return (
-        <form onSubmit={onSubmit} className="flex flex-col gap-5" aria-describedby={`${id}-status`} noValidate={false}>
-            <div className="grid gap-5 sm:grid-cols-2">
+        <form onSubmit={onSubmit} className="flex flex-col gap-4" aria-describedby={`${id}-status`} noValidate={false}>
+            <div className="grid gap-x-8 gap-y-5 sm:grid-cols-3">
                 <div className="flex flex-col gap-2">
                     <label htmlFor={`${id}-name`} className="t-label">
                         Name
@@ -74,20 +74,20 @@ export function ContactForm() {
                     </label>
                     <input id={`${id}-email`} name="email" type="email" required maxLength={200} autoComplete="email" className={fieldClass} />
                 </div>
-            </div>
-            <div className="flex flex-col gap-2">
-                <label htmlFor={`${id}-message`} className="t-label">
-                    Message
-                </label>
-                <textarea
-                    id={`${id}-message`}
-                    name="message"
-                    required
-                    minLength={10}
-                    maxLength={5000}
-                    rows={6}
-                    className={`${fieldClass} resize-y`}
-                />
+                <div className="flex flex-col gap-2">
+                    <label htmlFor={`${id}-message`} className="t-label">
+                        Message
+                    </label>
+                    <textarea
+                        id={`${id}-message`}
+                        name="message"
+                        required
+                        minLength={10}
+                        maxLength={5000}
+                        rows={1}
+                        className={`${fieldClass} resize-y`}
+                    />
+                </div>
             </div>
             <div className="hidden" aria-hidden>
                 <label htmlFor={`${id}-company`}>Company</label>
@@ -98,7 +98,7 @@ export function ContactForm() {
                 <button
                     type="submit"
                     disabled={sending}
-                    className="inline-flex h-12 items-center justify-center rounded-[var(--radius-md)] bg-ink px-6 text-[0.9375rem] font-[550] text-bg transition-colors hover:bg-accent hover:text-on-accent disabled:cursor-wait disabled:opacity-70"
+                    className="inline-flex h-12 items-center justify-center bg-ink px-6 text-[0.9375rem] text-bg transition-colors hover:bg-accent hover:text-on-accent disabled:cursor-wait disabled:opacity-70"
                 >
                     {sending ? "Sending…" : "Send message"}
                 </button>

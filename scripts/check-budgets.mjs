@@ -9,7 +9,7 @@ const limits = {
     initial: 130, // KB gz: JS needed to render the first page (entry + modulepreloads)
     three: 260, // KB gz: the lazy 3D code (the Stage chunk and the Stack scene it loads)
     motion: 45, // KB gz: GSAP and SplitText
-    fonts: 70, // KB: fonts added since the baseline (Instrument Serif regular and italic, Emshaty Mono)
+    fonts: 70, // KB: every font the site ships
 };
 for (const arg of process.argv.slice(2)) {
     const m = arg.match(/^--(\w+)=(\d+(?:\.\d+)?)$/);
@@ -38,8 +38,8 @@ check("Initial JS", initial.reduce((sum, f) => sum + gz(f), 0), limits.initial);
 
 const prod = assets("dist");
 check("Motion (GSAP + SplitText)", prod.filter((f) => /\/(gsap|SplitText)-[^/]+\.js$/.test(f)).reduce((s, f) => s + gz(f), 0), limits.motion);
-const fonts = prod.filter((f) => /\/(instrument-serif-latin|emshaty-mono-latin)-[^/]+\.woff2$/.test(f));
-check("Added fonts (woff2)", fonts.reduce((s, f) => s + kb(readFileSync(f).length), 0), limits.fonts, "KB");
+const fonts = readdirSync(join(root, "public/fonts")).filter((f) => f.endsWith(".woff2")).map((f) => join(root, "public/fonts", f));
+check("Fonts (woff2)", fonts.reduce((s, f) => s + kb(readFileSync(f).length), 0), limits.fonts, "KB");
 
 // The production build ships the 3D chunk (the hero's ThreeSlot refers to it) but never the QA-only test scene or routes.
 // The QA-only URL overrides (?tier, ?dpr) count too: they must be compiled out, not merely switched off.

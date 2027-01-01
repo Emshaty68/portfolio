@@ -48,7 +48,7 @@ export function ProjectPlate({ project, index, reverse = false, headingLevel = "
                         {project.year && <> · {project.year}</>}
                     </span>
                 </p>
-                <Heading id={headingId} className="plate-title t-serif vt-morph" style={morph.title(project.slug)}>
+                <Heading id={headingId} className="plate-title vt-morph" style={morph.title(project.slug)}>
                     <Link to={`/work/${project.slug}`} className="plate-link" viewTransition={transition}>
                         {project.title}
                     </Link>

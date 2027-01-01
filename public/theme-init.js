@@ -11,5 +11,5 @@
     var root = document.documentElement;
     root.dataset.theme = theme;
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#F1F0EB" : "#101113");
+    if (meta) meta.setAttribute("content", theme === "light" ? "#F1F0EB" : "#14161A");
 })();

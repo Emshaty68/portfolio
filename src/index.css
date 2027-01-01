@@ -1,18 +1,13 @@
-@import "@fontsource-variable/mona-sans/standard.css";
-@import "@fontsource/instrument-serif/latin-400.css";
-@import "@fontsource/instrument-serif/latin-400-italic.css";
 @import "tailwindcss";
 @import "./theme/tokens.css";
 @import "./motion/enter.css";
 
-/* Emshaty Mono: Monaspace Neon subset and renamed (OFL Reserved Font Name);
-   see src/theme/fonts/emshaty-mono-OFL.txt and scripts/fonts/subset-mono.py. */
 @font-face {
-    font-family: "Emshaty Mono";
+    font-family: "Host Grotesk";
     font-style: normal;
-    font-weight: 400;
+    font-weight: 300 800;
     font-display: swap;
-    src: url("./theme/fonts/emshaty-mono-latin-400.woff2") format("woff2");
+    src: url("/fonts/host-grotesk-latin.woff2") format("woff2");
 }
 
 /* ---------------------------------------------------------------------------
@@ -41,7 +36,6 @@
     --color-success: var(--color-success);
 
     --font-sans: var(--font-sans);
-    --font-serif: var(--font-serif);
     --font-mono: var(--font-mono);
 
     --ease-out-quint: var(--ease-out-quint);
@@ -63,7 +57,6 @@
         font-size: var(--text-body);
         line-height: 1.6;
         font-weight: 400;
-        font-stretch: 100%;
         text-rendering: optimizeLegibility;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
@@ -77,7 +70,11 @@
     :focus-visible {
         outline: 2px solid var(--color-accent);
         outline-offset: 3px;
-        border-radius: 4px;
+    }
+    /* A heading takes focus when a link leads to it, for screen readers. It isn't a control, so no ring. */
+    h1[tabindex="-1"]:focus-visible,
+    h2[tabindex="-1"]:focus-visible {
+        outline: none;
     }
 
     [id] {
@@ -104,45 +101,44 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Type scale (1.25 ratio from a 17px base; display sizes fluid)
+   Type scale. Large sizes are set tight, in medium weight.
    --------------------------------------------------------------------------- */
 @layer components {
+    .t-display,
+    .t-h1,
+    .t-h2,
+    .hero-name,
+    .hero-role,
+    .plate-title,
+    .case-title,
+    .case-next-title {
+        font-weight: 500;
+        letter-spacing: -0.045em;
+        line-height: 0.95;
+    }
     .t-display {
-        font-size: clamp(3.25rem, 15vw, 12.5rem);
-        font-weight: 640;
-        font-stretch: 125%;
-        line-height: 0.9;
-        letter-spacing: -0.05em;
+        font-size: clamp(3.25rem, 13vw, 11rem);
     }
 
     .t-h1 {
-        font-size: clamp(2.5rem, 6vw, 4.75rem);
-        font-weight: 620;
-        font-stretch: 118%;
-        line-height: 0.98;
-        letter-spacing: -0.035em;
+        font-size: clamp(2.75rem, 6vw, 5rem);
     }
 
     .t-h2 {
-        font-size: clamp(2rem, 4.2vw, 3.25rem);
-        font-weight: 600;
-        font-stretch: 115%;
-        line-height: 1.02;
-        letter-spacing: -0.03em;
+        font-size: clamp(2.25rem, 4.6vw, 4rem);
     }
 
     .t-h3 {
         font-size: clamp(1.375rem, 2vw, 1.75rem);
-        font-weight: 600;
-        font-stretch: 108%;
+        font-weight: 500;
+        letter-spacing: -0.02em;
         line-height: 1.15;
-        letter-spacing: -0.015em;
     }
 
     .t-lead {
         font-size: clamp(1.1875rem, 1.6vw, 1.4375rem);
-        line-height: 1.45;
         letter-spacing: -0.01em;
+        line-height: 1.45;
     }
 
     .t-small {
@@ -152,14 +148,11 @@
 
     .t-micro {
         font-size: 0.75rem;
-        font-weight: 550;
         line-height: 1.3;
-        letter-spacing: 0.01em;
     }
 
     .t-label {
         font-size: 0.875rem;
-        font-weight: 550;
         line-height: 1.4;
         color: var(--color-ink-3);
     }
@@ -206,23 +199,11 @@
     }
 }
 
-/* ---------------------------------------------------------------------------
-   Studio Hours type: Instrument Serif for one accent word per heading and for
-   case-study titles; Monaspace Neon for metadata (14 px minimum).
-   --------------------------------------------------------------------------- */
 @layer components {
-    .t-serif {
-        font-family: var(--font-serif);
-        font-weight: 400;
-        font-stretch: 100%;
-        letter-spacing: -0.01em;
-    }
-
     .t-meta {
         font-family: var(--font-mono);
         font-size: var(--text-meta);
         line-height: 1.4;
-        letter-spacing: var(--tracking-meta);
     }
 
     /* The theme switch, drawn as a light switch. */
@@ -368,149 +349,336 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
 }
 
 /* ---------------------------------------------------------------------------
-   Home: 01 Hero. The wordmark is sized to the width of its container (cqi),
-   so "Emshaty" spans the measure at every width without overflowing.
+   Home: five screens in one space, around the dot portrait
+   (src/dots/Deck.tsx). With JavaScript (.home[data-space]) the screens are
+   stacked in front of the camera and placed by it; without, they are a plain
+   sideways scroller. The page itself never scrolls.
    --------------------------------------------------------------------------- */
 @layer components {
-    .hero {
-        display: grid;
-        grid-template-rows: 1fr auto;
-        min-height: calc(100svh - 4.5rem);
-        padding-bottom: 1.5rem;
-    }
-    .hero-top {
+    .home {
+        position: fixed;
+        inset: 0;
         display: flex;
         flex-direction: column;
-        gap: 2rem;
-        padding-top: clamp(1.5rem, 6vh, 5rem);
+        overflow: clip;
     }
-    .hero-copy {
-        display: grid;
-        gap: 1.75rem;
-        max-width: 36rem;
-        align-content: start;
+    .deck {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        overflow: auto hidden;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
     }
-    .hero-statement {
-        font-size: clamp(1.375rem, 2.3vw, 2.125rem);
-        font-weight: 450;
-        line-height: 1.28;
-        letter-spacing: -0.015em;
-        text-wrap: pretty;
+    .screen {
+        position: relative;
+        flex: 0 0 100%;
+        height: 100%;
+        scroll-margin: 0;
+        scroll-snap-align: start;
+        padding: clamp(1.25rem, 6svh, 4rem) clamp(1.25rem, 4vw, 4rem);
     }
-    .hero-statement em {
-        font-size: 1.1em;
-    }
-    /* On narrow screens the Stack stays smaller than the wordmark, so the
-       wordmark remains the LCP element (e2e/home.spec.ts checks it). */
-    .hero-stack {
-        aspect-ratio: 1078 / 860;
-        width: min(100%, 26rem);
-        align-self: center;
-        margin-top: 0.5rem;
-    }
-    .hero-title {
-        display: grid;
-        gap: 1rem;
-        margin-top: clamp(1.5rem, 5vh, 3.5rem);
-        container-type: inline-size;
-        /* "Emshaty" measures 4.37em from its optical left edge; 22.5cqi leaves a
-           sliver of air. A wider fallback font is clipped, never scrolled. */
-        --wordmark-fit: 22.5cqi;
-        overflow-x: clip;
-        font-weight: inherit;
-    }
-    .hero-wordmark {
+    .home[data-space] .deck {
         display: block;
-        font-size: var(--wordmark-fit);
-        font-weight: 620;
-        font-stretch: var(--stretch-wordmark);
-        letter-spacing: var(--tracking-wordmark);
-        line-height: 0.8;
-        margin-left: -0.045em;
-        padding-bottom: 0.17em; /* clears the descender of the y above the rule */
+        overflow: clip;
+        touch-action: none;
+    }
+    .home[data-space] .screen {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+    }
+    .home[data-space] [data-depth] {
+        pointer-events: auto;
+        will-change: transform, opacity;
+    }
+    .home[data-space] [data-away],
+    .home[data-space] [data-away] * {
+        pointer-events: none;
+    }
+
+    .space-nav a {
+        position: absolute;
+        z-index: 10;
+        top: 1rem;
+        left: 1rem;
+        padding: 0.75rem 1rem;
+        background: var(--color-accent);
+        color: var(--color-on-accent);
+    }
+    .space-nav a:not(:focus-visible) {
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    .dot-stage {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        visibility: hidden;
+    }
+    html[data-dots-live] .dot-stage {
+        visibility: visible;
+    }
+    html[data-dots-live] .dot-poster {
+        visibility: hidden;
+    }
+    .dot-poster {
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        width: 100%;
+        height: 100%;
+        max-width: none;
+        object-fit: cover;
+    }
+
+    /* Screen 1: the name from edge to edge, the head rising under it (sizes shared with src/dots/views.ts). */
+    .hero-name,
+    .hero-role,
+    .hero-statement {
+        position: absolute;
+    }
+    .hero-name {
+        top: 4.5svh;
+        left: 0;
+        width: 100%;
+        font-size: min(10.8vw, 26svh);
+        letter-spacing: -0.055em;
+        line-height: 0.9;
+        text-align: center;
         white-space: nowrap;
     }
     .hero-role {
+        right: clamp(1.25rem, 3.2vw, 4rem);
+        bottom: 5svh;
+        width: min-content;
+        font-size: clamp(1.75rem, 3.6vw, 4.5rem);
+        text-align: right;
+    }
+    .hero-statement {
+        bottom: 5svh;
+        left: clamp(1.25rem, 3.2vw, 4rem);
+        width: min(22rem, 46vw - 30svh);
+        color: var(--color-ink-2);
+        line-height: 1.5;
+    }
+
+    /* Screens 2 to 4: text beside the picture, straight on the dark. */
+    .screen-body {
         display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        border-top: 1px solid var(--color-rule);
-        padding-top: 0.9rem;
+        flex-direction: column;
+        justify-content: center;
+        gap: clamp(1rem, 3svh, 2rem);
+        width: 44%;
+        height: 100%;
+        min-height: 0;
+    }
+    .screen-body[data-side="right"] {
+        width: 38%;
+        margin-left: auto;
+    }
+    .screen-body > * {
+        max-width: 100%;
+    }
+    .scroller {
+        position: relative;
+        display: flex;
+        min-height: 0;
+        color: var(--color-ink-2);
+        line-height: 1.5;
+    }
+    .scroller-box {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        scrollbar-width: none;
+    }
+    .scroller-more {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        translate: -50% 110%;
+        color: var(--color-accent);
+        pointer-events: none;
+    }
+
+    .work-list a {
+        display: block;
+        padding-block: clamp(0.375rem, 1.3svh, 0.875rem);
+    }
+    .work-list h3 {
+        color: var(--color-ink-3);
+        font-size: clamp(2rem, min(4.6vw, 8.4svh), 6rem);
+        font-weight: 500;
+        letter-spacing: -0.045em;
+        line-height: 1;
+        transition: color var(--dur-base);
+    }
+    .work-list p {
+        margin-top: 0.375rem;
+        color: var(--color-ink-3);
+        font-size: 0.9375rem;
+        transition: color var(--dur-base);
+    }
+    .work-list [data-shown] h3 {
+        color: var(--color-ink);
+    }
+    .work-list [data-shown] p {
         color: var(--color-ink-2);
     }
 
-    @media (min-width: 48rem) {
-        .hero-top {
-            display: grid;
-            grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-            align-items: center;
-        }
-        .hero-stack {
-            width: 100%;
-            max-width: 34rem;
-            justify-self: end;
-            margin-top: 0;
-        }
+    .how-list {
+        font-size: 0.9375rem;
+        line-height: 1.45;
     }
-}
-
-/* ---------------------------------------------------------------------------
-   Home: sections
-   --------------------------------------------------------------------------- */
-@layer components {
-    .section-pad {
-        padding-block: calc(var(--space-section) * 0.5);
-    }
-    .section-accent {
-        font-size: 1.12em;
-        line-height: 0.9;
-        letter-spacing: 0;
-    }
-
-    /* 03 How I build: the Stack pinned beside the layer rows */
-    .how-stack {
-        aspect-ratio: 1078 / 1290; /* taller than wide on phones: the exploded layers are a tall object */
-        width: min(100%, 26rem);
-        margin-inline: auto;
-    }
-    .how-row {
+    .how-list li {
         display: grid;
-        grid-template-columns: 3rem 1fr;
-        gap: 1rem;
-        padding-block: 1.75rem 2.5rem;
-        border-top: 1px solid var(--color-rule);
+        gap: 0.1875rem;
+        padding-block: clamp(0.5rem, 1.35svh, 1rem);
     }
-    .how-row:last-child {
-        border-bottom: 1px solid var(--color-rule);
+    .how-list h3 {
+        color: var(--color-ink);
+        font-size: 1.375rem;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        transition: color var(--dur-fast);
     }
-    .how-index {
-        color: var(--color-ink-3);
-    }
-    /* The row being read: its number takes the accent, as its slab lights in the Stack. */
-    .how-row[data-active] .how-index {
+    .how-list li:hover h3,
+    .how-list li:focus-within h3 {
         color: var(--color-accent);
     }
-    @media (prefers-reduced-motion: no-preference) {
-        .how-index {
-            transition: color var(--dur-base) var(--ease-out-quint);
-        }
+
+    .about-text {
+        display: grid;
+        gap: 1rem;
+        max-width: 36rem;
     }
-    @media (min-width: 48rem) {
-        .how-stack {
-            aspect-ratio: 1078 / 860;
-            width: 100%;
-            max-width: none;
-            margin-inline: 0;
+    .about-lead {
+        color: var(--color-ink);
+        font-size: clamp(1.25rem, 1.9vw, 2rem);
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
+    }
+    .about-text ol {
+        display: grid;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    /* Screen 5: the eyes across the top, the address from edge to edge under them. */
+    .screen-body[data-side="under"] {
+        width: 100%;
+        justify-content: start;
+        gap: 0.5rem;
+        padding-top: calc(43.5svh - clamp(1.25rem, 6svh, 4rem));
+    }
+    .screen-body[data-side="under"] .t-h2 {
+        font-size: clamp(1.5rem, 2.4vw, 2.75rem);
+        letter-spacing: -0.03em;
+    }
+    .contact {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        gap: clamp(1rem, 3svh, 2rem) 3rem;
+    }
+    .contact-email {
+        grid-column: 1 / -1;
+        font-size: min(6.35vw, 14svh);
+        font-weight: 500;
+        letter-spacing: -0.05em;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    .contact-email a {
+        transition: color var(--dur-fast);
+        color: var(--color-ink);
+    }
+    .contact-email a:hover {
+        color: var(--color-accent);
+    }
+    .contact-ways {
+        display: grid;
+        gap: 1rem;
+        align-content: start;
+    }
+
+    /* Phones and upright tablets: the picture on top, the text under it (currentLayout in src/dots/views.ts). */
+    @media (max-width: 47.99rem), (max-aspect-ratio: 1/1) {
+        .screen {
+            padding: 1.25rem 1.25rem 2.5rem;
         }
-        .how-row {
-            grid-template-columns: 4rem 1fr;
-            padding-block: 2rem 3.5rem;
+        .hero-name {
+            top: 3svh;
+            left: 1.25rem;
+            width: min-content;
+            font-size: min(20vw, 13svh);
+            line-height: 0.95;
+            text-align: left;
+            white-space: normal;
+        }
+        .hero-role {
+            right: auto;
+            bottom: 9.5rem;
+            left: 1.25rem;
+            width: auto;
+            font-size: 1.75rem;
+            text-align: left;
+        }
+        .hero-statement {
+            bottom: 1.5rem;
+            left: 1.25rem;
+            width: min(100% - 2.5rem, 32rem);
+            font-size: 0.9375rem;
+        }
+        .screen-body,
+        .screen-body[data-side="right"] {
+            width: 100%;
+            justify-content: start;
+            gap: 0.75rem;
+            padding-top: calc(38svh - 1.25rem);
+            margin: 0;
+        }
+        .screen-body[data-side="under"] {
+            padding-top: calc(28svh - 1.25rem);
+        }
+        .work-list h3 {
+            font-size: 2.25rem;
+        }
+        .contact {
+            grid-template-columns: minmax(0, 1fr);
+        }
+        .contact-email {
+            font-size: 6.2vw;
         }
     }
 }
 
+/* A plate's key light follows the pointer (src/motion/usePointerLight.ts); registered so it eases. */
+@property --light-x {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 24%;
+}
+@property --light-y {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 18%;
+}
+
 /* ---------------------------------------------------------------------------
-   02 Work: the light table (W-01). Each featured project is a plate: its
+   Work page: the light table (W-01). Each featured project is a plate: its
    screenshot lit by the studio's key light where the pointer is (--light-x/y,
    src/motion/usePointerLight.ts), beside its index and serif title. The rest
    are a typographic index, deliberately the opposite density.
@@ -567,8 +735,7 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
         align-content: end;
     }
     .plate-title {
-        font-size: clamp(3rem, 6vw, 5.5rem);
-        line-height: 0.95;
+        font-size: clamp(2.75rem, 5.4vw, 5rem);
         width: fit-content;
     }
     /* The title's link covers the whole plate. */
@@ -588,7 +755,6 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
         gap: 0.375rem 1rem;
     }
     .plate-cue {
-        font-weight: 520;
         color: var(--color-accent);
     }
     .plate-cue::after {
@@ -722,9 +888,7 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
         max-width: 100%;
         margin-top: 0.75rem;
         margin-inline-start: -0.04em;
-        font-size: clamp(4rem, 15vw, 13rem);
-        line-height: 0.9;
-        letter-spacing: -0.01em;
+        font-size: clamp(3.5rem, 15vw, 13rem);
         overflow-wrap: break-word;
     }
     .case-summary {
@@ -780,7 +944,6 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     }
     .case-next-title {
         font-size: clamp(3rem, 9vw, 7.5rem);
-        line-height: 0.95;
     }
     @media (min-width: 64rem) {
         .case-body {
@@ -794,144 +957,13 @@ html[data-stack-live] [data-stack-anchor] .three-slot-poster {
     }
 }
 
-/* 04 About: the portrait under the studio's key light. --light-x/y move with
-   the pointer (src/motion/usePointerLight.ts); registered so they ease. */
-@property --light-x {
-    syntax: "<percentage>";
-    inherits: true;
-    initial-value: 24%;
-}
-@property --light-y {
-    syntax: "<percentage>";
-    inherits: true;
-    initial-value: 18%;
-}
-@layer components {
-    .portrait {
-        position: relative;
-        isolation: isolate;
-        overflow: hidden;
-        margin: 0;
-        width: 100%;
-        max-width: 30rem;
-        aspect-ratio: 4 / 5;
-        border-radius: var(--radius-lg);
-        background: var(--color-bg-raised);
-        transition:
-            --light-x 700ms var(--ease-out-quint),
-            --light-y 700ms var(--ease-out-quint);
-    }
-    .portrait img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: 50% 15%;
-        filter: var(--portrait-filter);
-        transition: filter var(--dur-theme);
-    }
-    /* The key light: the theme's gradient, blended into the photo. */
-    .portrait::before,
-    .portrait::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        z-index: 1;
-        pointer-events: none;
-    }
-    .portrait::before {
-        background: var(--portrait-light);
-        mix-blend-mode: var(--portrait-blend);
-    }
-    /* Its hot spot, which follows the pointer. */
-    .portrait::after {
-        background: radial-gradient(
-            circle at var(--light-x) var(--light-y),
-            color-mix(in srgb, var(--key-light-color) 32%, transparent),
-            transparent 58%
-        );
-        mix-blend-mode: soft-light;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-        @supports (animation-timeline: view()) {
-            .portrait img {
-                scale: 1.08;
-                animation: portrait-drift linear both;
-                animation-timeline: view();
-            }
-        }
-    }
-}
-@keyframes portrait-drift {
-    from {
-        translate: 0 -3%;
-    }
-    to {
-        translate: 0 3%;
-    }
-}
-
-@layer components {
-    /* 05 Contact: the address is the finale */
-    /* Sized to its column: the address (16.5em wide) stays on one line
-       wherever it fits, and breaks only where a column can't hold it. */
-    .contact-wrap {
-        container-type: inline-size;
-    }
-    .contact-email {
-        font-size: clamp(1.125rem, 5.9cqi, 4.75rem);
-        font-weight: 560;
-        font-stretch: var(--stretch-display);
-        letter-spacing: -0.035em;
-        line-height: 1.05;
-        overflow-wrap: anywhere;
-    }
-    .contact-email a {
-        color: var(--color-ink);
-        text-decoration: underline;
-        text-decoration-color: var(--color-accent);
-        text-decoration-thickness: 2px;
-        text-underline-offset: 0.14em;
-        transition: color var(--dur-fast);
-    }
-    .contact-email a:hover {
-        color: var(--color-accent);
-    }
-}
-
 @layer components {
     /* Header */
     .header-wordmark {
         font-size: 1.375rem;
-        font-weight: 620;
-        font-stretch: var(--stretch-wordmark);
-        letter-spacing: var(--tracking-wordmark);
+        font-weight: 500;
+        letter-spacing: -0.03em;
         line-height: 1;
         color: var(--color-ink);
-    }
-    .nav-link {
-        position: relative;
-        padding-block: 0.5rem;
-        transition: color var(--dur-fast);
-    }
-    .nav-link:hover,
-    .nav-link[aria-current] {
-        color: var(--color-ink);
-    }
-    /* The current section: a short accent rule under the link. */
-    .nav-link::after {
-        content: "";
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 2px;
-        border-radius: 1px;
-        background: var(--color-accent);
-        transform: scaleX(0);
-        transform-origin: left center;
-        transition: transform var(--dur-base) var(--ease-out-quint);
-    }
-    .nav-link[aria-current]::after {
-        transform: scaleX(1);
     }
 }

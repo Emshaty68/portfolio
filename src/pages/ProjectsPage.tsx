@@ -41,7 +41,7 @@ export function ProjectsPage() {
                                 type="button"
                                 aria-pressed={pressed}
                                 onClick={() => setParams(f.value ? { type: f.value } : {}, { replace: true })}
-                                className={`h-10 rounded-full border px-4 t-small font-[550] transition-colors ${
+                                className={`h-10 border px-4 t-small transition-colors ${
                                     pressed
                                         ? "border-ink bg-ink text-bg"
                                         : "border-ink/20 text-ink-2 hover:border-ink hover:text-ink"

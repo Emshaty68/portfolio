@@ -29,7 +29,7 @@ export function SectionHeading({ id, title, accent, index, children, aside }: Se
                     {accent && (
                         <>
                             {" "}
-                            <em className="t-serif section-accent">{accent}</em>
+                            <em className="section-accent">{accent}</em>
                         </>
                     )}
                 </h2>

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 export type Theme = "dark" | "light";
 
 /** Browser UI colour per theme; matches --color-bg in tokens.css and public/theme-init.js. */
-export const THEME_COLOR: Record<Theme, string> = { dark: "#101113", light: "#F1F0EB" };
+export const THEME_COLOR: Record<Theme, string> = { dark: "#14161A", light: "#F1F0EB" };
 
 const STORAGE_KEY = "theme";
 const root = () => document.documentElement;
