@@ -38,7 +38,7 @@ export function ProjectPage() {
                     <span aria-hidden className="h-px w-8 bg-rule" />
                     {meta.join(" · ")}
                 </p>
-                <h1 id="project-title" className="case-title t-serif vt-morph" style={morph.title(project.slug)}>
+                <h1 id="project-title" className="case-title vt-morph" style={morph.title(project.slug)}>
                     {project.title}
                 </h1>
                 <p className="case-summary t-lead">{project.summary}</p>
@@ -115,7 +115,7 @@ export function ProjectPage() {
                 <nav aria-label="Next project" className="container-page mt-24 md:mt-32">
                     <Link to={`/work/${next.slug}`} className="case-next group" viewTransition={transition}>
                         <span className="t-meta text-ink-3">Next project</span>
-                        <span className="case-next-title t-serif transition-colors group-hover:text-accent">
+                        <span className="case-next-title transition-colors group-hover:text-accent">
                             {next.title}
                         </span>
                         <span className="max-w-[36rem] text-ink-2">{next.summary}</span>

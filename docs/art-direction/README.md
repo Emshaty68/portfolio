@@ -69,11 +69,11 @@ The contrast output below is from `node scripts/check-contrast.mjs --markdown`:
 
 | Parameter | After hours | Daylight |
 |---|---|---|
-| Slab colour | `#2C2F34` satin graphite | `#E9E7E1` matte ceramic |
-| Roughness / metalness | 0.34 / 0.55 | 0.82 / 0 |
-| Edge (chamfer) line | tungsten `#E9B872`, intensity 1.6 | off; cobalt only on the layer in focus |
+| Slab colour | `#3B4047` satin graphite | `#DCE3F7` matte ceramic, cool-tinted |
+| Roughness / metalness | 0.34 / 0.3 | 0.82 / 0 |
+| Edge (chamfer) line | tungsten `#E9B872`, intensity 1.6 | cobalt `#2A44C9`, intensity 1; the layer in focus takes the full accent |
 | Key light | `#FFDDB0`, 5.5 | `#F4F7FF`, 3.4 |
-| Fill / environment | 0.25 / 0.6 | 1.1 / 1.35 |
+| Fill / environment | 0.55 / 1.05 | 1.1 / 1.35 |
 | Contact shadow opacity | 0.55 | 0.22 |
 | Tone mapping | Neutral (keeps paper reading as paper; ACES turned it grey) | same |
 

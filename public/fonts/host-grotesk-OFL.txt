@@ -1,17 +1,9 @@
-Emshaty Mono (emshaty-mono-latin-400.woff2) is a modified version of
-Monaspace Neon Regular: subset to the characters this site uses and renamed,
-as the licence below requires for modified versions (Reserved Font Name
-"Monaspace"). Built by scripts/fonts/subset-mono.py from the @fontsource
-package's unmodified file.
-
------------------------------------------------------------------------------
-
-Copyright (c) 2023, GitHub https://github.com/githubnext/monaspace
-with Reserved Font Name "Monaspace", including subfamilies: "Argon", "Neon", "Xenon", "Radon", and "Krypton"
+Copyright 2023 The Host Grotesk Project Authors (https://github.com/Element-Type/HostGrotesk)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://openfontlicense.org
+
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -45,7 +37,7 @@ copyright statement(s).
 distributed by the Copyright Holder(s).
 
 "Modified Version" refers to any derivative made by adding to, deleting,
-or substituting — in part or in whole — any of the components of the
+or substituting -- in part or in whole -- any of the components of the
 Original Version, by changing formats or by porting the Font Software to a
 new environment.
 

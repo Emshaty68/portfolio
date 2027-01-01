@@ -29,7 +29,9 @@ for (const { path, heading } of pages) {
             }).observe(document, { childList: true, subtree: true });
         }, heading);
         await page.goto(path, { waitUntil: "networkidle" });
-        await expect(page.getByRole("button", { name: "Lights" })).toHaveAttribute("aria-pressed", "true");
+        // Something only the client renders: the deck made ready on the home page, the stored theme elsewhere.
+        if (path === "/") await expect(page.locator(".deck[data-ready]")).toBeVisible();
+        else await expect(page.getByRole("button", { name: "Lights" })).toHaveAttribute("aria-pressed", "true");
         const same = await page.evaluate(
             (selector) => document.querySelector(selector) === (window as unknown as { __ssrNode: Element }).__ssrNode,
             heading,
@@ -45,7 +47,7 @@ test.describe("without JavaScript", () => {
             await page.goto(path);
             await expect(page.locator(heading)).toBeVisible();
             await expect(page.locator("main")).not.toBeEmpty();
-            await expect(page.locator("footer")).toBeVisible();
+            if (path !== "/") await expect(page.locator("footer")).toBeVisible(); // the contact screen takes its place
             await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
         });
     }

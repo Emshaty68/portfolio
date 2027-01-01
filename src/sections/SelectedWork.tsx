@@ -1,52 +1,80 @@
-import { SectionHeading } from "../components/SectionHeading.tsx";
-import { ProjectPlate } from "../components/ProjectPlate.tsx";
-import { ProjectIndexRow } from "../components/ProjectIndexRow.tsx";
-import { Action } from "../components/Action.tsx";
-import { useReveal } from "../motion/useReveal.ts";
-import { getFeaturedProjects, getOtherProjects, projects } from "../lib/projects.ts";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { Link } from "react-router";
+import { Screen } from "../dots/Screen.tsx";
+import { Scroller } from "../dots/Scroller.tsx";
+import { displayUrl, projects } from "../lib/projects.ts";
 
-/** How many non-featured projects to list on the home page before linking to /work. */
-const MORE_LIMIT = 4;
-
+/** The projects: names on one side, the chosen one on the other. */
 export function SelectedWork() {
-    const featured = getFeaturedProjects();
-    const others = getOtherProjects();
-    const shown = others.slice(0, MORE_LIMIT);
-    const moreRef = useReveal<HTMLUListElement>();
+    const [chosen, setChosen] = useState(0);
+    const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+    const onKey = (e: KeyboardEvent) => {
+        const to = { ArrowDown: chosen + 1, ArrowUp: chosen - 1, Home: 0, End: projects.length - 1 }[e.key];
+        if (to === undefined) return;
+        // Handled here, so the page doesn't travel (Deck.tsx).
+        e.preventDefault();
+        const next = (to + projects.length) % projects.length;
+        setChosen(next);
+        tabs.current[next]?.focus();
+    };
 
     return (
-        <section id="work" aria-labelledby="work-title" className="section-pad container-page">
-            <SectionHeading id="work-title" title="Selected" accent="work" index="02 / 05">
-                <p>
-                    Products built for clients and startups and running in production. Each one lists my role, the
-                    parts of the application I worked on and the stack.
-                </p>
-            </SectionHeading>
-
-            <div className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-32">
-                {featured.map((p, i) => (
-                    <ProjectPlate key={p.slug} project={p} index={i} reverse={i % 2 === 1} />
-                ))}
-            </div>
-
-            {shown.length > 0 && (
-                <div className="mt-20 md:mt-28">
-                    <h3 className="t-label mb-4">More projects</h3>
-                    <ul ref={moreRef} className="border-b border-rule">
-                        {shown.map((p, i) => (
-                            <ProjectIndexRow key={p.slug} project={p} index={featured.length + i} />
+        <Screen id="work" title="Selected work">
+            <Scroller className="work">
+                <div className="work-side">
+                    <div role="tablist" aria-label="Projects" aria-orientation="vertical" className="work-list" onKeyDown={onKey}>
+                        {projects.map((p, i) => (
+                            <button
+                                key={p.slug}
+                                ref={(el) => void (tabs.current[i] = el)}
+                                type="button"
+                                role="tab"
+                                id={`tab-${p.slug}`}
+                                aria-controls={`panel-${p.slug}`}
+                                aria-selected={i === chosen}
+                                tabIndex={i === chosen ? 0 : -1}
+                                onClick={() => setChosen(i)}
+                            >
+                                {p.title}
+                            </button>
                         ))}
-                    </ul>
-                </div>
-            )}
-
-            {projects.length > featured.length + shown.length || shown.length > 0 ? (
-                <div className="mt-10">
-                    <Action href="/work" variant="secondary">
+                    </div>
+                    <Link to="/work" className="link t-small work-all">
                         All work ({projects.length})
-                    </Action>
+                    </Link>
                 </div>
-            ) : null}
-        </section>
+                {projects.map((p, i) => (
+                    <div key={p.slug} role="tabpanel" id={`panel-${p.slug}`} aria-labelledby={`tab-${p.slug}`} hidden={i !== chosen} className="work-project">
+                        <img src={p.cover.src} alt={p.cover.alt} width={p.cover.width} height={p.cover.height} loading="lazy" decoding="async" />
+                        <div className="work-about">
+                            <div className="work-head">
+                                <h3>{p.title}</h3>
+                                <p className="t-meta text-ink-3">{[p.role, p.timeline].filter(Boolean).join(" · ")}</p>
+                            </div>
+                            <p>{p.summary}</p>
+                            <ul className="tags" aria-label="Built with">
+                                {p.stack.map((s) => (
+                                    <li key={s}>{s}</li>
+                                ))}
+                            </ul>
+                            <p className="work-links">
+                                <Link to={`/work/${p.slug}`} className="link text-accent">
+                                    Read about {p.title}
+                                </Link>
+                                {p.links.live && (
+                                    <a href={p.links.live} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                                        {displayUrl(p.links.live)}
+                                        <ArrowUpRight size={15} className="text-ink-3" aria-hidden />
+                                        <span className="sr-only"> (opens in a new tab)</span>
+                                    </a>
+                                )}
+                            </p>
+                        </div>
+                    </div>
+                ))}
+            </Scroller>
+        </Screen>
     );
 }

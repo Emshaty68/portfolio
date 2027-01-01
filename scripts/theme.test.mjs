@@ -3,10 +3,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join } from "node:path/posix";
+import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (p) => readFileSync(join(root, p), "utf8");
 
 function walk(dir) {
@@ -30,7 +31,7 @@ test("no hard-coded colours outside the tokens", () => {
     // Tailwind palette names would bypass the tokens (the palette is removed, so they would also do nothing).
     const palette = /\b(?:bg|text|border|ring|fill|stroke|outline|decoration|from|via|to)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/;
     const offenders = walk("src")
-        .filter((p) => /\.(css|tsx?)$/.test(p) && !allowed.has(relative(root, join(root, p))))
+        .filter((p) => /\.(css|tsx?)$/.test(p) && !allowed.has(p))
         .flatMap((p) =>
             read(p)
                 .split("\n")

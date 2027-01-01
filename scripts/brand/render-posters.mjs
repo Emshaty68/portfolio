@@ -19,6 +19,13 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 
 /** The poster size in pixels (2× its anchor box). Must match src/three/posters.ts. */
 const SIZE = { width: 1078, height: 860 };
+/** The How I build figure on phones is taller (src/index.css .how-stack), so the layers can be larger. */
+const TALL = { width: 1078, height: 1290 };
+const VARIANTS = [
+    { anchor: "hero", file: "stack", size: SIZE },
+    { anchor: "how", file: "stack-exploded", size: SIZE },
+    { anchor: "how", file: "stack-exploded-tall", size: TALL },
+];
 const MAX_BYTES = 60 * 1024;
 const STICKY_TOP = 112; // STACK_STICKY_TOP in src/three/stack.ts
 
@@ -30,7 +37,7 @@ const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--ena
 const written = [];
 try {
     for (const theme of ["dark", "light"])
-        for (const anchor of ["hero", "how"]) {
+        for (const { anchor, file: base_, size } of VARIANTS) {
             const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
             await ctx.addInitScript((t) => localStorage.setItem("theme", t), theme);
             const page = await ctx.newPage();
@@ -44,7 +51,7 @@ try {
                     html, body { background: transparent !important; }
                     body * { visibility: hidden !important; }
                     .stack-stage, .stack-stage * { visibility: visible !important; }
-                    [data-stack-anchor] { width: ${SIZE.width / 2}px !important; max-width: none !important; }
+                    [data-stack-anchor] { width: ${size.width / 2}px !important; max-width: none !important; aspect-ratio: ${size.width} / ${size.height} !important; }
                     #how ol { display: none !important; } /* no row being read, so no slab slid out */
                 `,
             });
@@ -60,8 +67,8 @@ try {
             );
             await page.waitForTimeout(2000); // let the explode and the theme settle
             const box = await page.locator(`[data-stack-anchor="${anchor}"]`).boundingBox();
-            if (Math.round(box.width * 2) !== SIZE.width || Math.round(box.height * 2) !== SIZE.height)
-                throw new Error(`${anchor} anchor is ${box.width}×${box.height}, expected half of ${SIZE.width}×${SIZE.height}`);
+            if (Math.round(box.width * 2) !== size.width || Math.round(box.height * 2) !== size.height)
+                throw new Error(`${anchor} anchor is ${box.width}×${box.height}, expected half of ${size.width}×${size.height}`);
             const png = await page.screenshot({ clip: box, omitBackground: true });
 
             // Encode as WebP in the browser (no image library needed), and check that nothing
@@ -84,7 +91,7 @@ try {
                 return { webp: btoa(s), edgeAlpha };
             }, png.toString("base64"));
 
-            const file = `public/posters/${anchor === "hero" ? "stack" : "stack-exploded"}-${theme}.webp`;
+            const file = `public/posters/${base_}-${theme}.webp`;
             const bytes = Buffer.from(webp, "base64");
             if (bytes.length > MAX_BYTES) throw new Error(`${file} is ${bytes.length} bytes, over the ${MAX_BYTES} budget`);
             if (edgeAlpha > 8) console.warn(`warning: ${file} has content at its edge (alpha ${edgeAlpha}), it may look cut`);

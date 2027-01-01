@@ -259,8 +259,8 @@ export default function StackScene({ tier }: SceneProps) {
         edges.current.forEach((em, i) => {
             if (!em) return;
             const focus = m.active[i];
-            // After hours every edge glows and the layer being read glows brighter. In daylight
-            // (intensity 0) only the layer being read shows its edge, in the plain accent colour.
+            // After hours every edge glows and the layer being read glows brighter. In daylight the edges
+            // are a plain cobalt line, and the layer being read takes the full accent.
             const gain = anyActive ? 0.45 + focus * 1.4 : 1;
             em.color.copy(c.edge).multiplyScalar(Math.max(c.edgeIntensity * gain, focus, 0.0001));
             em.opacity = Math.min(1, c.edgeIntensity + focus);

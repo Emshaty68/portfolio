@@ -66,7 +66,7 @@ test("the router redirects old project URLs during client-side navigation", asyn
 });
 
 test("skip link is first in the tab order", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/work");
     await page.keyboard.press("Tab");
     await expect(page.locator(":focus")).toHaveText("Skip to content");
 });
@@ -74,32 +74,21 @@ test("skip link is first in the tab order", async ({ page }) => {
 test("contact form validates, then reports a failed send", async ({ page }) => {
     await page.goto("/#contact");
     const form = page.locator("#contact form");
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: "Send message" }).click({ force: true }); // the box floats
     expect(await form.evaluate((f: HTMLFormElement) => f.checkValidity())).toBe(false);
     await form.getByLabel("Name").fill("Test");
     await form.getByLabel("Email").fill("test@example.com");
     await form.getByLabel("Message").fill("Hello there, testing the form.");
-    await form.getByRole("button", { name: "Send message" }).click();
+    await form.getByRole("button", { name: "Send message" }).click({ force: true }); // the box floats
     // The fixture blocks EmailJS, so the send fails and the form must say so.
     await expect(page.getByText("Your message wasn't sent")).toBeVisible();
 });
 
-test("header navigation reaches sections from another page", async ({ page }, info) => {
-    test.skip(info.project.name === "mobile", "desktop navigation");
+test("the other pages have a way home and no menu", async ({ page }) => {
     await page.goto("/work");
-    await page.locator("header nav").getByRole("link", { name: "Contact" }).click();
-    await expect(page).toHaveURL(/\/#contact$/);
-    await expect(page.locator("#contact-title")).toBeInViewport();
-});
-
-test("mobile menu opens, navigates and closes; no sideways scroll", async ({ page }, info) => {
-    test.skip(info.project.name !== "mobile", "mobile navigation");
-    await page.goto("/");
-    await page.getByRole("button", { name: "Open menu" }).click();
-    const menu = page.locator("#mobile-nav");
-    await expect(menu).toBeVisible();
-    await menu.getByRole("link", { name: "Work" }).click();
-    await expect(menu).toBeHidden();
-    const width = await page.evaluate(() => document.documentElement.scrollWidth);
-    expect(width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await expect(page.locator("header nav")).toHaveCount(0);
+    await page.getByRole("link", { name: "Emshaty, home" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("#hero-title")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

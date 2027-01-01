@@ -48,7 +48,7 @@ const pairs = [
     ["ink-2", "bg", 4.5, "Secondary text"],
     ["ink-2", "bg-raised", 4.5, "Secondary text on plates"],
     ["ink-2", "surface", 4.5, "Placeholder and help text in inputs"],
-    ["ink-3", "bg", 4.5, "Metadata (14 px Monaspace)"],
+    ["ink-3", "bg", 4.5, "Metadata (13.5 px)"],
     ["ink-3", "bg-raised", 4.5, "Metadata on plates"],
     ["accent", "bg", 4.5, "Links and accent text"],
     ["accent", "bg-raised", 4.5, "Links on plates"],

@@ -50,12 +50,12 @@ export function Gallery({ images }: { images: ProjectImage[] }) {
                             alt={active.alt}
                             width={active.width}
                             height={active.height}
-                            className="max-h-[88vh] w-full rounded-[var(--radius-sm)] object-contain"
+                            className="max-h-[88vh] w-full object-contain"
                         />
                         <button
                             type="button"
                             onClick={close}
-                            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-bg text-ink shadow"
+                            className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center bg-bg text-ink shadow"
                             aria-label="Close"
                             autoFocus
                         >

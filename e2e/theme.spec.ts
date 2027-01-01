@@ -1,6 +1,6 @@
 import { test, expect, useStoredTheme } from "./fixtures.ts";
 
-const BG = { dark: "#101113", light: "#F1F0EB" };
+const BG = { dark: "#14161A", light: "#F1F0EB" };
 
 for (const stored of [null, "dark", "light"] as const) {
     test(`no flash of the wrong theme (stored: ${stored ?? "none"})`, async ({ page }) => {
@@ -15,7 +15,7 @@ for (const stored of [null, "dark", "light"] as const) {
                 w.__colorAtBody = document.querySelector('meta[name="theme-color"]')?.getAttribute("content");
             }).observe(document, { childList: true, subtree: true });
         });
-        await page.goto("/");
+        await page.goto("/work");
         const want = stored ?? "dark";
         expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__themeAtBody)).toBe(want);
         expect(await page.evaluate(() => (window as unknown as Record<string, unknown>).__colorAtBody)).toBe(BG[want]);
@@ -23,7 +23,7 @@ for (const stored of [null, "dark", "light"] as const) {
 }
 
 test("the Lights switch toggles by keyboard, persists and updates the browser colour", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/work");
     const lights = page.getByRole("button", { name: "Lights" });
     await expect(lights).toHaveAttribute("aria-pressed", "false");
     await lights.focus();
@@ -33,7 +33,7 @@ test("the Lights switch toggles by keyboard, persists and updates the browser co
     await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", BG.light);
     expect(await page.evaluate(() => localStorage.getItem("theme"))).toBe("light");
     await expect(page.locator("html")).not.toHaveClass(/theme-vt/);
-    await page.goto("/work/masar");
+    await page.goto("/work/learn2ux");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
@@ -48,7 +48,7 @@ test("the switch uses a View Transition, and none under reduced motion", async (
                 return start(cb);
             }) as typeof document.startViewTransition;
         });
-    await page.goto("/");
+    await page.goto("/work");
     await countTransitions();
     await page.getByRole("button", { name: "Lights" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

@@ -21,4 +21,11 @@ export const stackExplodedPoster: Poster = {
     light: "/posters/stack-exploded-light.webp",
     width: 1078,
     height: 860,
+    /** Phones: the figure is taller there (.how-stack), so the layers can be drawn larger. */
+    tall: {
+        dark: "/posters/stack-exploded-tall-dark.webp",
+        light: "/posters/stack-exploded-tall-light.webp",
+        width: 1078,
+        height: 1290,
+    },
 };
